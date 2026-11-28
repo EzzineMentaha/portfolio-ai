@@ -41,7 +41,7 @@ const PROJECTS = [
     tags: ["Python", "LLM", "Anomaly Detection"],
     cat: "net",
     badge: "In Development",
-    link: "https://github.com/EzzineMontahe/network-alert-triage",
+    link: "https://github.com/EzzineMentaha/network-alert-triage",
     metric: "Work in progress",
   },
   {
@@ -50,7 +50,7 @@ const PROJECTS = [
     tags: ["n8n", "HubSpot", "Slack", "Google Sheets"],
     cat: "ai",
     badge: "AI Automation",
-    link: "https://github.com/EzzineMontahe/hubspot-lead-automation",
+    link: "https://github.com/EzzineMentaha/hubspot-lead-automation",
     metric: "Lead → CRM → Slack",
   },
   {
@@ -59,7 +59,7 @@ const PROJECTS = [
     tags: ["Wazuh", "MITRE ATT&CK", "Suricata", "GLPI", "n8n", "Grafana"],
     cat: "net",
     badge: "Security",
-    link: "https://github.com/EzzineMontahe/home-soc-lab",
+    link: "https://github.com/EzzineMentaha/home-soc-lab",
     metric: "6 ATT&CK techniques",
   },
   {
@@ -68,7 +68,7 @@ const PROJECTS = [
     tags: ["n8n", "Groq API", "Telegram", "Tavily MCP"],
     cat: "ai",
     badge: "AI Automation",
-    link: "https://github.com/EzzineMontahe/telegram-ai-support-bot",
+    link: "https://github.com/EzzineMentaha/telegram-ai-support-bot",
     metric: "ReAct AI agent",
   },
   {
@@ -77,7 +77,7 @@ const PROJECTS = [
     tags: ["OpenStack", "DevStack", "VirtualBox", "Linux"],
     cat: "net",
     badge: "Cloud",
-    link: "https://github.com/EzzineMontahe/openstack-private-cloud-lab",
+    link: "https://github.com/EzzineMentaha/openstack-private-cloud-lab",
     metric: "Private cloud lab",
   },
   {
@@ -95,7 +95,7 @@ const PROJECTS = [
     tags: ["Python", "nmap", "NVD API"],
     cat: "net",
     badge: "Security",
-    link: "https://github.com/EzzineMontahe/vuln-triage-pipeline",
+    link: "https://github.com/EzzineMentaha/vuln-triage-pipeline",
     metric: "nmap → NVD → report",
   },
   {
@@ -104,7 +104,7 @@ const PROJECTS = [
     tags: ["Python", "Groq API", "CSV"],
     cat: "ai",
     badge: "AI Automation",
-    link: "https://github.com/EzzineMontahe/lead-personalizer",
+    link: "https://github.com/EzzineMentaha/lead-personalizer",
     metric: "CSV in → CSV out",
   },
   {
@@ -113,7 +113,7 @@ const PROJECTS = [
     tags: ["JavaScript", "WebSocket", "JWT", "FastAPI"],
     cat: "dev",
     badge: "Full Stack",
-    link: "https://github.com/EzzineMontahe/exam-monitor-system",
+    link: "https://github.com/EzzineMentaha/exam-monitor-system",
     metric: "Team project · front-end"
   },
   {
@@ -122,7 +122,7 @@ const PROJECTS = [
     tags: ["Linux", "Bash", "Security"],
     cat: "net",
     badge: "Security",
-    link: "https://github.com/EzzineMontahe",
+    link: "https://github.com/EzzineMentaha",
     metric: "Hardened server",
   },
   {
@@ -131,7 +131,7 @@ const PROJECTS = [
     tags: ["n8n", "Groq API", "Telegram"],
     cat: "ai",
     badge: "AI Automation",
-    link: "https://github.com/EzzineMontahe/home-ai-assistant",
+    link: "https://github.com/EzzineMentaha/home-ai-assistant",
     metric: "3 languages supported",
   },
   {
@@ -140,7 +140,7 @@ const PROJECTS = [
     tags: ["Next.js", "Groq API", "Vercel"],
     cat: "ai",
     badge: "AI + Web",
-    link: "https://github.com/EzzineMontahe/portfolio-ai",
+    link: "https://github.com/EzzineMentaha/portfolio-ai",
     metric: "Live AI chat",
   },
   {
@@ -149,7 +149,7 @@ const PROJECTS = [
     tags: ["Spring Boot", "MySQL", "Java"],
     cat: "dev",
     badge: "Full Stack",
-    link: "https://github.com/EzzineMontahe/student-grade-tracker",
+    link: "https://github.com/EzzineMentaha/student-grade-tracker",
     metric: "Full-stack app",
   },
 ];
@@ -793,7 +793,7 @@ export default function Home() {
           <p className="section-label reveal">Featured Work</p>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "2.5rem", flexWrap: "wrap", gap: "1rem" }}>
             <h2 className="section-title reveal" style={{ marginBottom: 0 }}>Things I've built</h2>
-            <a href="https://github.com/EzzineMontahe" target="_blank" style={{
+            <a href="https://github.com/EzzineMentaha" target="_blank" style={{
               fontFamily: "Chakra Petch, sans-serif", fontSize: "0.75rem",
               color: "var(--text-muted)", textDecoration: "none",
               letterSpacing: "0.08em", transition: "color 0.2s"
@@ -902,7 +902,7 @@ export default function Home() {
             {[
               { label: "Upwork", sub: "Hire me directly", href: "https://www.upwork.com/freelancers/~01be288743c2f0f1e9" },
               { label: "LinkedIn", sub: "Connect professionally", href: "https://www.linkedin.com/in/mentaha-ezzine-baa6b1297/" },
-              { label: "GitHub", sub: "Code, labs and write-ups", href: "https://github.com/EzzineMontahe" },
+              { label: "GitHub", sub: "Code, labs and write-ups", href: "https://github.com/EzzineMentaha" },
               { label: "Email", sub: "ezzinemontahe@gmail.com", href: "mailto:ezzinemontahe@gmail.com" },
             ].map(c => (
               <a key={c.label} href={c.href} target="_blank" rel="noopener noreferrer" className="contact-card">
