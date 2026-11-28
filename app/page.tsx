@@ -37,12 +37,12 @@ const PROJECTS = [
   },
   {
     title: "Network Alert Triage",
-    desc: "Python network anomaly detection with an LLM agent that triages the alerts. Runs fully local, no hosting needed.",
-    tags: ["Python", "LLM", "Anomaly Detection"],
+    desc: "Random Forest attack detector (CIC-IDS2017) tested on traffic from my own VirtualBox lab. It flagged 1000 of 1001 flows in a scan it had never seen, and an LLM agent explains each alert with a severity and a next step.",
+    tags: ["Python", "scikit-learn", "FastAPI", "Streamlit", "Docker"],
     cat: "net",
-    badge: "In Development",
+    badge: "Security + ML",
     link: "https://github.com/EzzineMentaha/network-alert-triage",
-    metric: "Work in progress",
+    metric: "1000/1001 flows flagged",
   },
   {
     title: "HubSpot Lead Automation",
