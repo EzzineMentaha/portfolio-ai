@@ -823,8 +823,10 @@ export default function Home() {
 
           <div className="projects-grid">
             {PROJECTS.map((p, i) => (
-              <a key={p.title} href={p.link === "#" ? undefined : p.link} target={p.link === "#" ? undefined : "_blank"} rel="noopener noreferrer"
-                style={{ display: filter === "all" || filter === p.cat ? undefined : "none" }}
+              <div key={p.title} role={p.link === "#" ? undefined : "link"} tabIndex={p.link === "#" ? undefined : 0}
+                onClick={() => { if (p.link !== "#") window.open(p.link, "_blank", "noopener,noreferrer"); }}
+                onKeyDown={e => { if (e.key === "Enter" && p.link !== "#") window.open(p.link, "_blank", "noopener,noreferrer"); }}
+                style={{ display: filter === "all" || filter === p.cat ? undefined : "none", cursor: p.link === "#" ? undefined : "pointer" }}
                 className={`project-card reveal reveal-delay-${(i % 4) + 1}`}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
                   <span className="project-badge">{p.badge}</span>
@@ -836,18 +838,17 @@ export default function Home() {
                   {p.tags.map(t => <span key={t} className="project-tag">{t}</span>)}
                 </div>
                 {"demo" in p && p.demo && (
-                  <span role="link" tabIndex={0} className="project-demo"
-                    onClick={e => { e.preventDefault(); e.stopPropagation(); window.open(p.demo as string, "_blank", "noopener,noreferrer"); }}
-                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); window.open(p.demo as string, "_blank", "noopener,noreferrer"); } }}>
+                  <a href={p.demo as string} target="_blank" rel="noopener noreferrer" className="project-demo"
+                    onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
                     Try the live demo →
-                  </span>
+                  </a>
                 )}
                 <div style={{
                   position: "absolute", top: "1.5rem", right: "1.5rem",
                   color: "var(--text-muted)", fontSize: "1rem",
                   transition: "color 0.2s, transform 0.2s"
                 }}>↗</div>
-              </a>
+              </div>
             ))}
           </div>
         </div>
