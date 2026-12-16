@@ -69,6 +69,7 @@ const PROJECTS = [
     cat: "ai",
     badge: "AI Automation",
     link: "https://github.com/EzzineMentaha/telegram-ai-support-bot",
+    demo: "https://mentaha-ai-demos.vercel.app/chatbot/",
     metric: "ReAct AI agent",
   },
   {
@@ -105,6 +106,7 @@ const PROJECTS = [
     cat: "ai",
     badge: "AI Automation",
     link: "https://github.com/EzzineMentaha/lead-personalizer",
+    demo: "https://mentaha-ai-demos.vercel.app/lead-followup/",
     metric: "CSV in → CSV out",
   },
   {
@@ -610,6 +612,17 @@ export default function Home() {
           border:1px solid var(--border);
         }
 
+        .project-demo {
+          display:inline-block; margin-top:1rem;
+          font-family:'Chakra Petch',sans-serif;
+          font-size:0.75rem; font-weight:700;
+          letter-spacing:0.06em; text-transform:uppercase;
+          color:var(--sage); border:1px solid var(--sage);
+          padding:6px 12px; border-radius:6px; cursor:pointer;
+          transition:background 0.2s, color 0.2s;
+        }
+        .project-demo:hover, .project-demo:focus { background:var(--sage); color:#080808; outline:none; }
+
         /* DARK STRIP */
         .dark-strip {
           background:var(--dark-2);
@@ -822,6 +835,13 @@ export default function Home() {
                 <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                   {p.tags.map(t => <span key={t} className="project-tag">{t}</span>)}
                 </div>
+                {"demo" in p && p.demo && (
+                  <span role="link" tabIndex={0} className="project-demo"
+                    onClick={e => { e.preventDefault(); e.stopPropagation(); window.open(p.demo as string, "_blank", "noopener,noreferrer"); }}
+                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); window.open(p.demo as string, "_blank", "noopener,noreferrer"); } }}>
+                    Try the live demo →
+                  </span>
+                )}
                 <div style={{
                   position: "absolute", top: "1.5rem", right: "1.5rem",
                   color: "var(--text-muted)", fontSize: "1rem",

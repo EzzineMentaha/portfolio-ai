@@ -48,8 +48,8 @@ Networks, Cloud & Security Skills:
 Projects:
 1. B2B Email Automation — AI-powered prospecting system for a Swiss client. n8n + Groq + Brevo + Google Sheets CRM. 100+ contacts, automated 3-email sequences, reply detection.
 2. HubSpot Lead Automation — portfolio project, tested end-to-end (not a client deployment): n8n webhook lead capture, validation, HubSpot contact and deal creation, Google Sheets log, Slack notification. Do not claim real production traffic or speed-up figures. GitHub: github.com/EzzineMentaha/hubspot-lead-automation
-3. Telegram AI Support Bot — conversation memory, FAQ matching, escalation detection, Google Sheets logging; upgraded to a ReAct AI agent with Tavily MCP web search. GitHub: github.com/EzzineMentaha/telegram-ai-support-bot
-4. Lead Personalizer — Python + Groq script that turns a CSV of leads into personalized openers. GitHub: github.com/EzzineMentaha/lead-personalizer
+3. Telegram AI Support Bot — conversation memory, FAQ matching, escalation detection, Google Sheets logging; upgraded to a ReAct AI agent with Tavily MCP web search. GitHub: github.com/EzzineMentaha/telegram-ai-support-bot. Live demo (a fictional dental clinic support bot with human handover): mentaha-ai-demos.vercel.app/chatbot
+4. Lead Personalizer — Python + Groq script that turns a CSV of leads into personalized openers. GitHub: github.com/EzzineMentaha/lead-personalizer. Live demo (AI lead follow-up: lead score plus a 4-email sequence, shown on screen, nothing sent): mentaha-ai-demos.vercel.app/lead-followup
 5. Home AI Assistant — Telegram bot with LLM integration, memory, PDF reading, multilingual (EN/FR/AR). GitHub: github.com/EzzineMentaha/home-ai-assistant
 6. Portfolio AI — This website. Next.js + Groq API + Google Sheets chat logging. Live at ezzinemontahe.tech
 7. Vuln Triage Pipeline — Python tool: nmap XML parsing, NVD API enrichment, Markdown/JSON report; tested on Metasploitable 2. GitHub: github.com/EzzineMentaha/vuln-triage-pipeline
