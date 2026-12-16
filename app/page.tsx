@@ -613,7 +613,7 @@ export default function Home() {
         }
 
         .project-demo {
-          display:inline-block; margin-top:1rem;
+          display:inline-block; margin-top:1rem; position:relative; z-index:2;
           font-family:'Chakra Petch',sans-serif;
           font-size:0.75rem; font-weight:700;
           letter-spacing:0.06em; text-transform:uppercase;
