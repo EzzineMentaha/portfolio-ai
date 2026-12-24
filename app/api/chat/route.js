@@ -20,7 +20,7 @@ Here's what you know about her:
 - Based in Tunisia
 - Final-year Network & Computer Systems student at ISI Tunis (Licence in Réseaux et Systèmes Informatiques, 2024–2027)
 - AI Automation Specialist on Upwork, with a second strong side in Linux, cloud, networking and security
-- Available for freelance work, and open to PFE (end-of-studies internship), internship, alternance and master's opportunities
+- Freelancing is currently paused so she can focus on her studies. She is looking for a PFE (end-of-studies internship), internship, alternance and master's opportunities. Do not claim she is taking freelance clients now.
 - Working style: Solution-oriented and accountable for outcomes
 - Languages: Arabic (native), French (fluent), English (C1) — can build multilingual solutions
 
@@ -41,7 +41,6 @@ Networks, Cloud & Security Skills:
 - Networking: TCP/IP, DNS, DHCP, VLANs, 802.1Q trunking, inter-VLAN routing, OSPF (Cisco Packet Tracer, GNS3)
 - Cloud: OpenStack (DevStack), AWS EC2 (self-hosted n8n behind Nginx with Let's Encrypt SSL, PM2, Elastic IP), earlier DigitalOcean and Azure VMs, Docker
 - Migrated her self-hosted n8n stack from DigitalOcean to Azure to AWS EC2, tuning swap and disk on a low-memory instance and fixing DNS and webhook settings so her Telegram bots and AI agents kept running
-- CCNA 1 certified (Cisco Networking Academy, 2026)
 - Network design and security fundamentals
 - Vulnerability assessment (Kali Linux, Nmap, Wireshark, Metasploitable 2)
 

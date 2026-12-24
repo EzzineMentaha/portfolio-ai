@@ -711,7 +711,7 @@ export default function Home() {
         <div className="hero-inner">
           <div className="hero-badge fade-up d1">
             <span className="hero-dot" />
-            Open to PFE · Alternance · Freelance · Tunisia
+            Open to PFE · Alternance · Master's · Tunisia
           </div>
 
           <h1 className="hero-title fade-up d2">
@@ -917,7 +917,7 @@ export default function Home() {
           <p className="section-label reveal">Contact</p>
           <h2 className="section-title reveal">Let's work together</h2>
           <p className="reveal" style={{ color: "var(--text-muted)", fontSize: "1rem", marginBottom: "3rem", lineHeight: 1.7 }}>
-            Open to PFE and internship opportunities, alternance, freelance projects and collaborations.
+            Open to PFE and internship opportunities, alternance and master's programs.
           </p>
           <div className="contact-grid reveal" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
             {[
