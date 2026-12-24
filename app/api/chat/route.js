@@ -20,7 +20,7 @@ Here's what you know about her:
 - Based in Tunisia
 - Final-year Network & Computer Systems student at ISI Tunis (Licence in Réseaux et Systèmes Informatiques, 2024–2027)
 - AI Automation Specialist on Upwork, with a second strong side in Linux, cloud, networking and security
-- Freelancing is currently paused so she can focus on her studies. She is looking for a PFE (end-of-studies internship), internship, alternance and master's opportunities. Do not claim she is taking freelance clients now.
+- She is available for freelance projects on Upwork (AI automation, self-hosted deployment, basic security hardening and monitoring) and is also looking for a PFE (end-of-studies internship), internship and alternance opportunities. Encourage freelance visitors to contact her through Upwork.
 - Working style: Solution-oriented and accountable for outcomes
 - Languages: Arabic (native), French (fluent), English (C1) — can build multilingual solutions
 

@@ -1,10 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { CATS, PROJECTS, SKILLS, T, type Cat, type Lang } from "../data";
+import { CATS, PROJECTS, SKILLS, T, UPWORK, type Cat, type Lang } from "../data";
 import NetworkMap from "./NetworkMap";
 import Assistant from "./Assistant";
 
-const SECTIONS = ["about", "skills", "projects", "journey", "contact"] as const;
+const SECTIONS = ["services", "projects", "skills", "about", "journey", "contact"] as const;
+
+// client-facing work first, then the labs
+const ORDER = ["b2b", "telegram", "soc", "triage", "hubspot", "migration", "openstack", "personalizer", "assistant", "vuln", "linuxsec", "exam", "portfolio", "grades"];
+const SORTED = [...PROJECTS].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export default function Portfolio() {
   const [lang, setLang] = useState<Lang>("en");
@@ -91,9 +95,12 @@ export default function Portfolio() {
             <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
             <button className={lang === "fr" ? "on" : ""} onClick={() => setLang("fr")}>FR</button>
           </div>
-          <button className="btn small" onClick={() => setCvOpen(true)}>
+          <button className="btn ghost small hide-sm" onClick={() => setCvOpen(true)}>
             {t.nav.cv}
           </button>
+          <a className="btn small" href={UPWORK} target="_blank" rel="noopener noreferrer">
+            {t.nav.hire}
+          </a>
           <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
             <span /><span />
           </button>
@@ -103,20 +110,25 @@ export default function Portfolio() {
       <main>
         <section className="hero">
           <div className="hero-copy">
+            <p className="cmd">
+              <span>{t.hero.cmd}</span>
+              <i className="caret" />
+            </p>
             <span className="pill">
               <i /> {t.hero.pill}
             </span>
             <h1>
               {t.hero.title1}
               <br />
-              {t.hero.title2}
+              <em>{t.hero.title2}</em>
               <br />
-              <em>{t.hero.title3}</em>
+              {t.hero.title3}
             </h1>
             <p className="lead">{t.hero.sub}</p>
             <div className="cta">
-              <button className="btn" onClick={() => go("projects")}>{t.hero.cta1}</button>
-              <button className="btn ghost" onClick={() => setCvOpen(true)}>{t.hero.cta2}</button>
+              <a className="btn" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.hero.cta1} ↗</a>
+              <button className="btn ghost" onClick={() => go("projects")}>{t.hero.cta2}</button>
+              <button className="btn link-btn" onClick={() => setCvOpen(true)}>{t.hero.cta3} ↓</button>
             </div>
             <dl className="stats">
               {t.hero.stats.map(([n, l], i) => (
@@ -144,51 +156,27 @@ export default function Portfolio() {
           </div>
         </section>
 
-        <section id="about" className="sec">
-          <div className="wrap two">
-            <div className="reveal">
-              <p className="eyebrow">{t.about.label}</p>
-              <h2>{t.about.title}</h2>
-              <p>{t.about.p1}</p>
-              <p>{t.about.p2}</p>
-              <p>{t.about.p3}</p>
-            </div>
-            <aside className="card glance reveal">
-              <h3>{t.about.glance}</h3>
-              <dl>
-                {t.about.rows.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </aside>
-          </div>
-        </section>
-
-        <section id="skills" className="sec alt">
+        <section id="services" className="sec">
           <div className="wrap">
-            <p className="eyebrow reveal">{t.skills.label}</p>
-            <h2 className="reveal">{t.skills.title}</h2>
-            <div className="skills">
-              {SKILLS.map((g) => (
-                <div key={g.cat} className="card skill reveal" style={{ ["--c" as string]: CATS[g.cat].color }}>
-                  <h3>
-                    <i /> {g[lang]}
-                  </h3>
-                  <ul>
-                    {g.items.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
+            <p className="eyebrow reveal">{t.services.label}</p>
+            <h2 className="reveal">{t.services.title}</h2>
+            <p className="reveal sub">{t.services.sub}</p>
+            <div className="services">
+              {t.services.items.map(([title, desc, cat]) => (
+                <div key={title} className="card service reveal" style={{ ["--c" as string]: CATS[cat as Cat].color }}>
+                  <span className="svc-icon" />
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
                 </div>
               ))}
             </div>
+            <a className="btn reveal" href={UPWORK} target="_blank" rel="noopener noreferrer">
+              {t.services.cta} ↗
+            </a>
           </div>
         </section>
 
-        <section id="projects" className="sec">
+        <section id="projects" className="sec alt">
           <div className="wrap">
             <p className="eyebrow reveal">{t.projects.label}</p>
             <h2 className="reveal">{t.projects.title}</h2>
@@ -205,11 +193,11 @@ export default function Portfolio() {
               ))}
             </div>
             <div className="projects">
-              {PROJECTS.filter((p) => filter === "all" || p.cat === filter).map((p) => (
+              {SORTED.filter((p) => filter === "all" || p.cat === filter).map((p) => (
                 <article
                   key={p.id}
                   id={`p-${p.id}`}
-                  className={`card project reveal ${flash === p.id ? "flash" : ""}`}
+                  className={`card project ${flash === p.id ? "flash" : ""}`}
                   style={{ ["--c" as string]: CATS[p.cat].color }}
                 >
                   <div className="p-top">
@@ -245,7 +233,53 @@ export default function Portfolio() {
           </div>
         </section>
 
-        <section id="journey" className="sec alt">
+        <section id="skills" className="sec">
+          <div className="wrap">
+            <p className="eyebrow reveal">{t.skills.label}</p>
+            <h2 className="reveal">{t.skills.title}</h2>
+            <div className="skills">
+              {SKILLS.map((g) => (
+                <div key={g.cat} className="card skill reveal" style={{ ["--c" as string]: CATS[g.cat].color }}>
+                  <h3>
+                    <i /> {g[lang]}
+                  </h3>
+                  <ul>
+                    {g.items.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="about" className="sec alt">
+          <div className="wrap two">
+            <div className="reveal">
+              <p className="eyebrow">{t.about.label}</p>
+              <h2>{t.about.title}</h2>
+              <p>{t.about.p1}</p>
+              <p>{t.about.p2}</p>
+              <p>{t.about.p3}</p>
+            </div>
+            <aside className="card glance reveal">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/me.jpg" alt="Mentaha Ezzine" className="about-photo" width={96} height={96} />
+              <h3>{t.about.glance}</h3>
+              <dl>
+                {t.about.rows.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <section id="journey" className="sec">
           <div className="wrap narrow">
             <p className="eyebrow reveal">{t.journey.label}</p>
             <h2 className="reveal">{t.journey.title}</h2>
@@ -261,7 +295,7 @@ export default function Portfolio() {
           </div>
         </section>
 
-        <section id="assistant" className="sec">
+        <section id="assistant" className="sec alt">
           <div className="wrap two">
             <div className="reveal">
               <p className="eyebrow">{t.assistant.label}</p>
@@ -274,8 +308,8 @@ export default function Portfolio() {
           </div>
         </section>
 
-        <section id="contact" className="sec alt">
-          <div className="wrap narrow center">
+        <section id="contact" className="sec">
+          <div className="wrap center">
             <p className="eyebrow reveal">{t.contact.label}</p>
             <h2 className="reveal">{t.contact.title}</h2>
             <p className="reveal">{t.contact.sub}</p>

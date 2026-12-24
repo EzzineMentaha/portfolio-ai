@@ -16,43 +16,88 @@ type MapNode = {
 };
 type Edge = { a: number; b: number; cat: Cat | "none"; bend: number; speed: number; offset: number; delay: number };
 
-const HUB_ANGLE: Record<Cat, number> = { ai: 135, cloud: 45, build: 225, sec: 315 };
+const HUB_ANGLE: Record<Cat, number> = { ai: 145, cloud: 35, build: 215, sec: 325 };
 const ORDER: Cat[] = ["ai", "cloud", "sec", "build"];
 
+const PLACE: Record<string, [number, number]> = {
+  "hub-ai": [0.29, 0.29],
+  "hub-cloud": [0.71, 0.29],
+  "hub-build": [0.29, 0.68],
+  "hub-sec": [0.71, 0.68],
+  telegram: [0.41, 0.1],
+  b2b: [0.23, 0.08],
+  hubspot: [0.1, 0.2],
+  personalizer: [0.1, 0.35],
+  assistant: [0.12, 0.49],
+  migration: [0.63, 0.08],
+  openstack: [0.89, 0.22],
+  exam: [0.1, 0.65],
+  portfolio: [0.13, 0.82],
+  grades: [0.33, 0.88],
+  linuxsec: [0.88, 0.52],
+  vuln: [0.9, 0.69],
+  triage: [0.81, 0.86],
+  soc: [0.59, 0.88],
+};
+
+function rng(seed: number) {
+  let t = seed;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function buildGraph() {
+  const rand = rng(7);
   const nodes: MapNode[] = [];
   const edges: Edge[] = [];
   nodes.push({ id: "me", kind: "center", label: "", bx: 0.5, by: 0.5, r: 0, phase: 0, delay: 0, nextPulse: 0 });
-  const R = 0.29;
-  const ring = 0.19;
+  const hubIdx: Record<string, number> = {};
   ORDER.forEach((cat, ci) => {
     const ang = (HUB_ANGLE[cat] * Math.PI) / 180;
-    const hx = 0.5 + Math.cos(ang) * R;
-    const hy = 0.5 - Math.sin(ang) * R;
-    const hubIndex = nodes.length;
-    nodes.push({ id: `hub-${cat}`, kind: "hub", cat, label: cat, bx: hx, by: hy, r: 11, phase: ci * 1.7, delay: 0.1 + ci * 0.05, nextPulse: 0 });
-    edges.push({ a: 0, b: hubIndex, cat, bend: ci % 2 ? 0.03 : -0.03, speed: 0.00018 + ci * 0.00003, offset: ci * 0.25, delay: 0.1 + ci * 0.05 });
+    hubIdx[cat] = nodes.length;
+    nodes.push({ id: `hub-${cat}`, kind: "hub", cat, label: cat, bx: 0.5 + Math.cos(ang) * 0.25, by: 0.5 - Math.sin(ang) * 0.25, r: 12, phase: ci * 1.7, delay: 0.1 + ci * 0.05, nextPulse: 0 });
+  });
+  ORDER.forEach((cat) => {
+    const hub = nodes[hubIdx[cat]];
+    const ang = (HUB_ANGLE[cat] * Math.PI) / 180;
     const items = PROJECTS.filter((p) => p.cat === cat);
     items.forEach((p, i) => {
       const n = items.length;
-      const spread = n === 1 ? 0 : (n > 4 ? -95 : -82) + ((n > 4 ? 190 : 164) * i) / (n - 1);
+      const spread = n === 1 ? 0 : -75 + (150 * i) / (n - 1);
       const a = ang + (spread * Math.PI) / 180;
-      const dist = ring * (i % 2 === 0 ? 1 : 0.68);
-      const idx = nodes.length;
+      const dist = 0.2 + (i % 2) * 0.05;
       nodes.push({
         id: p.id,
         kind: "project",
         cat,
         label: p.short,
-        bx: hx + Math.cos(a) * dist,
-        by: hy - Math.sin(a) * dist,
+        bx: hub.bx + Math.cos(a) * dist,
+        by: hub.by - Math.sin(a) * dist,
         r: 7.5,
-        phase: Math.random() * 6,
+        phase: rand() * 6,
         delay: 0.3 + (nodes.length / 20) * 0.6,
-        nextPulse: 2000 + Math.random() * 4000,
+        nextPulse: 2000 + rand() * 4000,
       });
-      edges.push({ a: hubIndex, b: idx, cat, bend: (i % 2 ? 1 : -1) * 0.02, speed: 0.00022 + (i % 3) * 0.00004, offset: Math.random(), delay: 0.3 + (nodes.length / 20) * 0.6 });
     });
+  });
+
+  // hand-placed layout: every label has its own space
+  nodes.forEach((n) => {
+    const at = PLACE[n.id];
+    if (at) [n.bx, n.by] = at;
+  });
+
+  ORDER.forEach((cat, ci) => {
+    const hi = hubIdx[cat];
+    edges.push({ a: 0, b: hi, cat, bend: ci % 2 ? 0.03 : -0.03, speed: 0.00018 + ci * 0.00003, offset: ci * 0.25, delay: 0.1 + ci * 0.05 });
+  });
+  nodes.forEach((n, idx) => {
+    if (n.kind !== "project") return;
+    edges.push({ a: hubIdx[n.cat!], b: idx, cat: n.cat!, bend: (idx % 2 ? 1 : -1) * 0.018, speed: 0.00022 + (idx % 3) * 0.00004, offset: rand(), delay: n.delay });
   });
   CROSS_LINKS.forEach(([x, y], i) => {
     const a = nodes.findIndex((n) => n.id === x);
@@ -155,7 +200,7 @@ export default function NetworkMap({
       // soft orbit rings
       ctx!.lineWidth = 1;
       [0.13, 0.27, 0.42].forEach((rr, i) => {
-        ctx!.strokeStyle = `rgba(58,43,56,${0.07 - i * 0.015})`;
+        ctx!.strokeStyle = `rgba(148,163,184,${0.14 - i * 0.03})`;
         ctx!.setLineDash(i === 1 ? [3, 7] : []);
         ctx!.beginPath();
         ctx!.arc(cx, cy, rr * S * ease(intro * 1.4), 0, Math.PI * 2);
@@ -167,9 +212,9 @@ export default function NetworkMap({
       const conic = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
       if (conic && !reduced) {
         const g = conic.call(ctx, (t * 0.0004) % (Math.PI * 2), cx, cy);
-        g.addColorStop(0, "rgba(217,140,149,0.22)");
-        g.addColorStop(0.16, "rgba(217,140,149,0)");
-        g.addColorStop(1, "rgba(217,140,149,0)");
+        g.addColorStop(0, "rgba(34,211,238,0.20)");
+        g.addColorStop(0.16, "rgba(34,211,238,0)");
+        g.addColorStop(1, "rgba(34,211,238,0)");
         ctx!.fillStyle = g;
         ctx!.beginPath();
         ctx!.arc(cx, cy, 0.42 * S * ease(intro * 1.4), 0, Math.PI * 2);
@@ -203,8 +248,8 @@ export default function NetworkMap({
         const qy = my + (ny / len) * e.bend * S;
         const dim = Math.min(dimFor(na), dimFor(nb));
         const hot = hov >= 0 && (e.a === hov || e.b === hov);
-        const color = e.cat === "none" ? "58,43,56" : hexToRgb(CATS[e.cat].color);
-        ctx!.strokeStyle = `rgba(${color},${(hot ? 0.75 : e.cat === "none" ? 0.16 : 0.34) * dim * prog})`;
+        const color = e.cat === "none" ? "148,163,184" : hexToRgb(CATS[e.cat].color);
+        ctx!.strokeStyle = `rgba(${color},${(hot ? 0.85 : e.cat === "none" ? 0.25 : 0.4) * dim * prog})`;
         ctx!.lineWidth = hot ? 1.8 : 1.1;
         ctx!.setLineDash(e.cat === "none" ? [2, 5] : []);
         ctx!.beginPath();
@@ -221,7 +266,7 @@ export default function NetworkMap({
           const k = e.a % 2 === 0 ? u : 1 - u;
           const bx = (1 - k) * (1 - k) * pa.x + 2 * (1 - k) * k * qx + k * k * pb.x;
           const by = (1 - k) * (1 - k) * pa.y + 2 * (1 - k) * k * qy + k * k * pb.y;
-          const rgb = e.cat === "none" ? "217,140,149" : color;
+          const rgb = e.cat === "none" ? "34,211,238" : color;
           const glow = ctx!.createRadialGradient(bx, by, 0, bx, by, 9);
           glow.addColorStop(0, `rgba(${rgb},${0.9 * dim})`);
           glow.addColorStop(1, `rgba(${rgb},0)`);
@@ -271,41 +316,48 @@ export default function NetworkMap({
         const rad = n.r * prog * (isHover ? 1.45 : near ? 1.15 : 1);
 
         if (n.kind === "hub") {
-          // little blossom
-          ctx!.save();
-          ctx!.translate(p.x, p.y);
-          ctx!.rotate(t * 0.0002 + n.phase);
-          for (let k = 0; k < 6; k++) {
-            ctx!.rotate(Math.PI / 3);
-            ctx!.fillStyle = `rgba(${rgb},${0.42 * dim})`;
+          // hexagon "switch" node
+          const hexPath = (r: number, rot: number) => {
             ctx!.beginPath();
-            ctx!.ellipse(0, -rad * 1.05, rad * 0.55, rad * 1.0, 0, 0, Math.PI * 2);
-            ctx!.fill();
-          }
-          ctx!.restore();
-          ctx!.fillStyle = `rgba(255,249,241,${dim})`;
+            for (let k = 0; k < 6; k++) {
+              const ang = rot + (k * Math.PI) / 3;
+              const px = p.x + Math.cos(ang) * r;
+              const py = p.y + Math.sin(ang) * r;
+              if (k === 0) ctx!.moveTo(px, py);
+              else ctx!.lineTo(px, py);
+            }
+            ctx!.closePath();
+          };
+          const g2 = ctx!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 3.4);
+          g2.addColorStop(0, `rgba(${rgb},${0.35 * dim})`);
+          g2.addColorStop(1, `rgba(${rgb},0)`);
+          ctx!.fillStyle = g2;
           ctx!.beginPath();
-          ctx!.arc(p.x, p.y, rad * 0.5, 0, Math.PI * 2);
+          ctx!.arc(p.x, p.y, rad * 3.4, 0, Math.PI * 2);
           ctx!.fill();
-          ctx!.fillStyle = `rgba(${rgb},${dim})`;
-          ctx!.beginPath();
-          ctx!.arc(p.x, p.y, rad * 0.28, 0, Math.PI * 2);
+          hexPath(rad * 1.5, Math.PI / 6);
+          ctx!.fillStyle = `rgba(10,16,30,${dim})`;
           ctx!.fill();
-          // hub label, on the inner side so it never collides with project nodes
-          ctx!.font = "600 10px 'JetBrains Mono', ui-monospace, monospace";
+          ctx!.strokeStyle = `rgba(${rgb},${dim})`;
+          ctx!.lineWidth = 2;
+          ctx!.stroke();
+          hexPath(rad * 0.8, Math.PI / 6 + t * 0.0003);
+          ctx!.fillStyle = `rgba(${rgb},${0.9 * dim})`;
+          ctx!.fill();
+          ctx!.font = `600 ${small ? 8 : 10}px 'JetBrains Mono', ui-monospace, monospace`;
           ctx!.textAlign = "center";
           const label = (lang === "fr" ? CATS[n.cat!].fr : CATS[n.cat!].en).toUpperCase();
-          const vx = cx - p.x;
-          const vy = cy - p.y;
-          const vl = Math.hypot(vx, vy) || 1;
-          const lx = p.x + (vx / vl) * (rad * 2.6 + 12);
-          const ly = p.y + (vy / vl) * (rad * 2.6 + 12);
-          const tw = ctx!.measureText(label).width + 12;
-          ctx!.fillStyle = `rgba(255,249,241,${0.9 * dim * prog})`;
+          const lx = p.x;
+          const ly = small && p.y < cy ? p.y - rad * 1.5 - 16 : p.y + rad * 1.5 + 18;
+          const tw = ctx!.measureText(label).width + 14;
+          ctx!.fillStyle = `rgba(10,16,30,${0.92 * dim * prog})`;
           ctx!.beginPath();
-          ctx!.roundRect(lx - tw / 2, ly - 9, tw, 18, 9);
+          ctx!.roundRect(lx - tw / 2, ly - 10, tw, 20, 4);
           ctx!.fill();
-          ctx!.fillStyle = `rgba(58,43,56,${0.78 * dim * prog})`;
+          ctx!.strokeStyle = `rgba(${rgb},${0.5 * dim * prog})`;
+          ctx!.lineWidth = 1;
+          ctx!.stroke();
+          ctx!.fillStyle = `rgba(${rgb},${dim * prog})`;
           ctx!.fillText(label, lx, ly + 3.5);
           return;
         }
@@ -318,7 +370,7 @@ export default function NetworkMap({
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, rad * 3.2, 0, Math.PI * 2);
         ctx!.fill();
-        ctx!.fillStyle = `rgba(255,249,241,${dim})`;
+        ctx!.fillStyle = `rgba(10,16,30,${dim})`;
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, rad, 0, Math.PI * 2);
         ctx!.fill();
@@ -340,16 +392,16 @@ export default function NetworkMap({
         }
 
         if (!small || isHover || (activeRef.current !== "all" && dim === 1)) {
-          ctx!.font = `${isHover ? 600 : 500} ${small ? 11 : 12}px 'DM Sans', system-ui, sans-serif`;
+          ctx!.font = `${isHover ? 600 : 500} ${small ? 11 : 12}px 'Inter', system-ui, sans-serif`;
           ctx!.textAlign = "center";
-          ctx!.fillStyle = `rgba(58,43,56,${(isHover ? 1 : 0.78) * dim * prog})`;
+          ctx!.fillStyle = `rgba(226,232,240,${(isHover ? 1 : 0.82) * dim * prog})`;
           ctx!.fillText(n.label, p.x, p.y + rad + 17);
         }
       });
 
       // center orbit ring (avatar itself is an HTML overlay)
       const cp = ease(intro * 3);
-      ctx!.strokeStyle = `rgba(217,140,149,${0.55 * cp})`;
+      ctx!.strokeStyle = `rgba(34,211,238,${0.6 * cp})`;
       ctx!.lineWidth = 1.5;
       ctx!.beginPath();
       ctx!.arc(cx, cy, Math.max(54, S * 0.092) * cp, 0, Math.PI * 2);
@@ -435,7 +487,7 @@ export default function NetworkMap({
 
   return (
     <div className="map-wrap" ref={wrapRef}>
-      <canvas ref={canvasRef} className="map-canvas" role="img" aria-label="Interactive map of my projects, grouped by AI, cloud, security and software" />
+      <canvas ref={canvasRef} className="map-canvas" role="img" aria-label="Interactive map of my projects, grouped by AI automation, network and cloud, security and software" />
       <div className="map-avatar" aria-hidden="true">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
