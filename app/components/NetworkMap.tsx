@@ -114,21 +114,26 @@ export default function NetworkMap({
   lang,
   active,
   onSelect,
-  hint,
+  selected,
 }: {
   lang: Lang;
   active: Cat | "all";
   onSelect: (id: string) => void;
-  hint: string;
+  selected: string;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const graph = useRef(buildGraph());
   const activeRef = useRef(active);
+  const selRef = useRef(selected);
   const hoverRef = useRef<number>(-1);
   const pointer = useRef({ x: 0.5, y: 0.5, inside: false });
   const [tip, setTip] = useState<{ x: number; y: number; id: string } | null>(null);
   const [photo, setPhoto] = useState(false);
+
+  useEffect(() => {
+    selRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     activeRef.current = active;
@@ -200,7 +205,7 @@ export default function NetworkMap({
       // soft orbit rings
       ctx!.lineWidth = 1;
       [0.165, 0.29, 0.42].forEach((rr, i) => {
-        ctx!.strokeStyle = `rgba(148,163,184,${0.14 - i * 0.03})`;
+        ctx!.strokeStyle = `rgba(160,200,186,${0.14 - i * 0.03})`;
         ctx!.setLineDash(i === 1 ? [3, 7] : []);
         ctx!.beginPath();
         ctx!.arc(cx, cy, rr * S * ease(intro * 1.4), 0, Math.PI * 2);
@@ -212,9 +217,9 @@ export default function NetworkMap({
       const conic = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
       if (conic && !reduced) {
         const g = conic.call(ctx, (t * 0.0004) % (Math.PI * 2), cx, cy);
-        g.addColorStop(0, "rgba(34,211,238,0.20)");
-        g.addColorStop(0.16, "rgba(34,211,238,0)");
-        g.addColorStop(1, "rgba(34,211,238,0)");
+        g.addColorStop(0, "rgba(61,220,151,0.20)");
+        g.addColorStop(0.16, "rgba(61,220,151,0)");
+        g.addColorStop(1, "rgba(61,220,151,0)");
         ctx!.fillStyle = g;
         ctx!.beginPath();
         ctx!.arc(cx, cy, 0.42 * S * ease(intro * 1.4), 0, Math.PI * 2);
@@ -248,7 +253,7 @@ export default function NetworkMap({
         const qy = my + (ny / len) * e.bend * S;
         const dim = Math.min(dimFor(na), dimFor(nb));
         const hot = hov >= 0 && (e.a === hov || e.b === hov);
-        const color = e.cat === "none" ? "148,163,184" : hexToRgb(CATS[e.cat].color);
+        const color = e.cat === "none" ? "160,200,186" : hexToRgb(CATS[e.cat].color);
         ctx!.strokeStyle = `rgba(${color},${(hot ? 0.85 : e.cat === "none" ? 0.25 : 0.4) * dim * prog})`;
         ctx!.lineWidth = hot ? 1.8 : 1.1;
         ctx!.setLineDash(e.cat === "none" ? [2, 5] : []);
@@ -266,7 +271,7 @@ export default function NetworkMap({
           const k = e.a % 2 === 0 ? u : 1 - u;
           const bx = (1 - k) * (1 - k) * pa.x + 2 * (1 - k) * k * qx + k * k * pb.x;
           const by = (1 - k) * (1 - k) * pa.y + 2 * (1 - k) * k * qy + k * k * pb.y;
-          const rgb = e.cat === "none" ? "34,211,238" : color;
+          const rgb = e.cat === "none" ? "61,220,151" : color;
           const glow = ctx!.createRadialGradient(bx, by, 0, bx, by, 9);
           glow.addColorStop(0, `rgba(${rgb},${0.9 * dim})`);
           glow.addColorStop(1, `rgba(${rgb},0)`);
@@ -336,7 +341,7 @@ export default function NetworkMap({
           ctx!.arc(p.x, p.y, rad * 3.4, 0, Math.PI * 2);
           ctx!.fill();
           hexPath(rad * 1.5, Math.PI / 6);
-          ctx!.fillStyle = `rgba(10,16,30,${dim})`;
+          ctx!.fillStyle = `rgba(9,36,30,${dim})`;
           ctx!.fill();
           ctx!.strokeStyle = `rgba(${rgb},${dim})`;
           ctx!.lineWidth = 2;
@@ -344,13 +349,13 @@ export default function NetworkMap({
           hexPath(rad * 0.8, Math.PI / 6 + t * 0.0003);
           ctx!.fillStyle = `rgba(${rgb},${0.9 * dim})`;
           ctx!.fill();
-          ctx!.font = `600 ${small ? 8 : 10}px 'JetBrains Mono', ui-monospace, monospace`;
+          ctx!.font = `600 ${small ? 10 : 12}px 'Hanken Grotesk Variable', system-ui, sans-serif`;
           ctx!.textAlign = "center";
-          const label = (lang === "fr" ? CATS[n.cat!].fr : CATS[n.cat!].en).toUpperCase();
+          const label = (lang === "fr" ? CATS[n.cat!].fr : CATS[n.cat!].en);
           const lx = p.x;
           const ly = small && p.y < cy ? p.y - rad * 1.5 - 16 : p.y + rad * 1.5 + 18;
           const tw = ctx!.measureText(label).width + 14;
-          ctx!.fillStyle = `rgba(10,16,30,${0.92 * dim * prog})`;
+          ctx!.fillStyle = `rgba(9,36,30,${0.92 * dim * prog})`;
           ctx!.beginPath();
           ctx!.roundRect(lx - tw / 2, ly - 10, tw, 20, 4);
           ctx!.fill();
@@ -370,7 +375,7 @@ export default function NetworkMap({
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, rad * 3.2, 0, Math.PI * 2);
         ctx!.fill();
-        ctx!.fillStyle = `rgba(10,16,30,${dim})`;
+        ctx!.fillStyle = `rgba(9,36,30,${dim})`;
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, rad, 0, Math.PI * 2);
         ctx!.fill();
@@ -382,6 +387,14 @@ export default function NetworkMap({
         ctx!.arc(p.x, p.y, rad * 0.42, 0, Math.PI * 2);
         ctx!.fill();
 
+        if (selRef.current === n.id) {
+          ctx!.strokeStyle = `rgba(255,255,255,${0.95 * dim})`;
+          ctx!.lineWidth = 2;
+          ctx!.beginPath();
+          ctx!.arc(p.x, p.y, rad + 7, 0, Math.PI * 2);
+          ctx!.stroke();
+        }
+
         if (n.cat === "sec" && rad > 6) {
           // tiny lock shackle above security nodes
           ctx!.strokeStyle = `rgba(${rgb},${0.9 * dim})`;
@@ -391,17 +404,17 @@ export default function NetworkMap({
           ctx!.stroke();
         }
 
-        if (!small || isHover || (activeRef.current !== "all" && dim === 1)) {
-          ctx!.font = `${isHover ? 600 : 500} ${small ? 11 : 12}px 'Inter', system-ui, sans-serif`;
+        if (!small || isHover || selRef.current === n.id || (activeRef.current !== "all" && dim === 1)) {
+          ctx!.font = `${isHover ? 600 : 500} ${small ? 11 : 12}px 'Hanken Grotesk Variable', system-ui, sans-serif`;
           ctx!.textAlign = "center";
-          ctx!.fillStyle = `rgba(226,232,240,${(isHover ? 1 : 0.82) * dim * prog})`;
+          ctx!.fillStyle = `rgba(233,244,239,${(isHover ? 1 : 0.82) * dim * prog})`;
           ctx!.fillText(n.label, p.x, p.y + rad + 17);
         }
       });
 
       // center orbit ring (avatar itself is an HTML overlay)
       const cp = ease(intro * 3);
-      ctx!.strokeStyle = `rgba(34,211,238,${0.6 * cp})`;
+      ctx!.strokeStyle = `rgba(61,220,151,${0.6 * cp})`;
       ctx!.lineWidth = 1.5;
       ctx!.beginPath();
       ctx!.arc(cx, cy, Math.max(52, S * 0.128) * cp, 0, Math.PI * 2);
@@ -502,7 +515,6 @@ export default function NetworkMap({
           <span>{tipProject[lang].metric}</span>
         </div>
       )}
-      <p className="map-hint">{hint}</p>
     </div>
   );
 }

@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/hanken-grotesk";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mentaha Ezzine | Network, AI & Security",
+  title: "Mentaha Ezzine | AI automation, networks and security",
   description:
-    "Network & Systems engineering student at ISI Tunis. AI automation, cloud infrastructure and security monitoring. Étudiante en Réseaux et Systèmes, automatisation IA, cloud et sécurité.",
+    "Network and systems engineering student in Tunis and freelance AI automation specialist: n8n workflows, self-hosted cloud, security monitoring. Available on Upwork.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070B14",
+  themeColor: "#DDE8E3",
   width: "device-width",
   initialScale: 1,
 };
@@ -16,14 +18,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
-        />
-      </head>
       <body>{children}</body>
     </html>
   );

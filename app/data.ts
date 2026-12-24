@@ -1,11 +1,11 @@
 export type Lang = "en" | "fr";
 export type Cat = "ai" | "cloud" | "sec" | "build";
 
-export const CATS: Record<Cat, { color: string; en: string; fr: string }> = {
-  ai: { color: "#34D399", en: "AI & Automation", fr: "IA & Automatisation" },
-  cloud: { color: "#60A5FA", en: "Network & Cloud", fr: "Réseau & Cloud" },
-  sec: { color: "#FBBF24", en: "Security", fr: "Sécurité" },
-  build: { color: "#A78BFA", en: "Software", fr: "Développement" },
+export const CATS: Record<Cat, { color: string; ink: string; en: string; fr: string }> = {
+  ai: { color: "#3DDC97", ink: "#00875F", en: "AI & Automation", fr: "IA & Automatisation" },
+  cloud: { color: "#7AA7FF", ink: "#2F5FD0", en: "Network & Cloud", fr: "Réseau & Cloud" },
+  sec: { color: "#FFC145", ink: "#E3A008", en: "Security", fr: "Sécurité" },
+  build: { color: "#FF9DB0", ink: "#D65A78", en: "Software", fr: "Développement" },
 };
 
 export type Project = {
@@ -250,6 +250,16 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+// which projects use a given tool (fallback: exact tag match)
+const ALIAS: Record<string, string[]> = {
+  "Atomic Red Team": ["soc"], "Fail2Ban": ["linuxsec"], "SSH hardening": ["linuxsec"], "Nmap": ["vuln"], "Kali Linux": ["vuln", "triage"],
+  "Webhooks & REST APIs": ["hubspot", "telegram"], "Google Sheets API": ["b2b", "hubspot", "portfolio"], "Groq LLM API": ["telegram", "b2b", "triage", "personalizer", "assistant", "portfolio"],
+  "ReAct agents": ["telegram"], "Linux (Ubuntu)": ["linuxsec", "migration", "soc"], "AWS EC2": ["migration", "telegram"], "Azure": ["migration"], "Git": ["portfolio", "triage", "soc"],
+  "VirtualBox": ["openstack", "triage"], "Java / Spring Boot": ["grades"], "HTML / CSS": ["exam", "portfolio"], "pandas": ["triage"],
+};
+export const usedIn = (tool: string) =>
+  PROJECTS.filter((p) => (ALIAS[tool] ? ALIAS[tool].includes(p.id) : p.tags.includes(tool)));
+
 // extra links between projects, to make the map feel like a mesh
 export const CROSS_LINKS: [string, string][] = [
   ["soc", "triage"],
@@ -291,40 +301,36 @@ export const SKILLS: { cat: Cat; en: string; fr: string; items: string[] }[] = [
 
 export const T = {
   en: {
-    nav: { services: "Services", about: "About", skills: "Skills", projects: "Projects", journey: "Journey", contact: "Contact", cv: "My CV", hire: "Hire me" },
+    nav: { rack: "Services", projects: "Projects", about: "About", contact: "Contact", cv: "My CV" },
     hero: {
-      cmd: "mentaha@isi-tunis:~$ whoami",
-      pill: "Available for freelance projects · PFE · alternance",
-      title1: "I engineer AI automation,",
-      title2: "secure networks",
-      title3: "and cloud systems.",
-      sub: "Network & Systems engineering student at ISI Tunis. I automate business workflows with LLMs, run my own cloud and SOC labs, and I take on freelance projects on Upwork.",
+      words: [
+        ["AI automation", "ai"],
+        ["Networks", "cloud"],
+        ["Security", "sec"],
+      ],
+      intro: "I'm Mentaha Ezzine, a network and systems engineer in training, based in Tunis. I build AI automations and the secure infrastructure they run on.",
+      open: "Open to freelance projects, a PFE internship or an alternance.",
       cta1: "Hire me on Upwork",
       cta2: "See my projects",
-      cta3: "Download CV",
-      hint: "Tap a node to open a project",
-      stats: [
-        ["", "projects and labs"],
-        ["6", "MITRE ATT&CK techniques detected in my SOC lab"],
-        ["1000/1001", "attack flows flagged by my ML detector"],
-      ],
     },
-    services: {
-      label: "Services",
-      title: "What I can build for you.",
-      sub: "Freelance work through Upwork, delivered with documentation.",
+    rack: {
+      title: "What I can plug in for you",
+      sub: "Four areas, one rack. Press any port to see where I've used it.",
+      usedIn: "Used in",
+      coursework: "Used in my coursework and practice labs.",
       cta: "Start a project on Upwork",
-      items: [
-        ["AI automation", "n8n workflows, LLM-powered bots, lead generation and personalized outreach, CRM and Google Sheets integrations, Telegram support bots.", "ai"],
-        ["Self-hosted deployment", "Your automation stack on AWS EC2 or a VPS: Nginx, SSL, PM2 or Docker, DNS and webhooks, backups and migration between providers.", "cloud"],
-        ["Security & monitoring", "Linux server hardening, SSH and firewall setup, Fail2Ban, and Wazuh-based monitoring with alerts turned into tickets.", "sec"],
+      units: [
+        ["ai", "AI automation", "n8n workflows, LLM bots, lead generation and outreach, CRM and Google Sheets integrations."],
+        ["cloud", "Self-hosted deployment", "Your stack on AWS or a VPS, with SSL, domains, backups and migration between providers."],
+        ["sec", "Security and monitoring", "Linux hardening, firewalls, and Wazuh monitoring that turns alerts into tickets."],
+        ["build", "Development", "The dashboards, APIs and small web apps around the automation."],
       ],
     },
     about: {
       label: "About me",
-      title: "Automation first, security always.",
+      title: "I like systems that run quietly",
       p1: "I'm Mentaha, a final-year computer engineering student in Network & Systems at ISI Tunis, University of Tunis El Manar.",
-      p2: "I started with networks and Linux, then added AI automation and security monitoring, because I like systems that run quietly and notice when something is wrong.",
+      p2: "I started with networks and Linux, then added AI automation and security monitoring, because the best systems do their job in silence and speak up when something is wrong.",
       p3: "I learn by building labs: a Wazuh SOC, an OpenStack cloud, a machine learning attack detector, and n8n automations that I host and maintain myself.",
       glance: "At a glance",
       rows: [
@@ -334,18 +340,19 @@ export const T = {
         ["Based in", "Ariana, Tunis, Tunisia"],
       ],
     },
-    skills: { label: "Skills", title: "My toolbox." },
     projects: {
-      label: "Projects",
-      title: "Things I've built, deployed and broken on purpose.",
+      title: "Everything I've built, on one network",
+      sub: "Pick a node on the map, or a project in the list.",
       all: "All",
-      code: "Code",
-      demo: "Live demo",
-      soon: "Private work",
+      code: "View code",
+      demo: "Open live demo",
+      soon: "Client or private work, no public code.",
+      prev: "Previous project",
+      next: "Next project",
     },
     journey: {
       label: "Journey",
-      title: "The path so far.",
+      title: "Where I've been",
       items: [
         ["04 – 06/2026", "Freelance AI Automation Specialist, Upwork", "Built a B2B prospecting system for a Swiss client with n8n, Groq and Brevo, delivered with documentation. Both milestones approved and paid. Open to new freelance projects."],
         ["12/2026", "MICMINDS 3.0 Hackathon, 1st place", "Won a 24-hour hackathon in a team of four, solving an 11-hour digital investigation challenge across IoT, data and security. I took the data and IoT side and prepared a Python toolkit for file, network capture and firmware analysis."],
@@ -365,7 +372,7 @@ export const T = {
     },
     contact: {
       label: "Contact",
-      title: "Let's work together.",
+      title: "Got something to automate or secure?",
       sub: "Open to freelance projects, a PFE internship or an alternance. Hire me on Upwork or write to me directly.",
       rows: [
         ["Upwork", "Hire me on Upwork", UPWORK],
@@ -376,43 +383,39 @@ export const T = {
       ],
     },
     cvModal: { title: "Download my CV", sub: "Choose a language", en: "English version", fr: "French version", close: "Close" },
-    footer: "Built with Next.js and Groq.",
+    footer: "Built with Next.js and Groq",
   },
   fr: {
-    nav: { services: "Services", about: "À propos", skills: "Compétences", projects: "Projets", journey: "Parcours", contact: "Contact", cv: "Mon CV", hire: "Me contacter" },
+    nav: { rack: "Services", projects: "Projets", about: "À propos", contact: "Contact", cv: "Mon CV" },
     hero: {
-      cmd: "mentaha@isi-tunis:~$ whoami",
-      pill: "Disponible en freelance · PFE · alternance",
-      title1: "Je conçois de l'automatisation IA,",
-      title2: "des réseaux sécurisés",
-      title3: "et des systèmes cloud.",
-      sub: "Étudiante en ingénierie Réseaux et Systèmes à l'ISI Tunis. J'automatise des processus métier avec des LLM, je monte mes propres labs cloud et SOC, et je prends des missions freelance sur Upwork.",
+      words: [
+        ["Automatisation IA", "ai"],
+        ["Réseaux", "cloud"],
+        ["Sécurité", "sec"],
+      ],
+      intro: "Je suis Mentaha Ezzine, future ingénieure réseaux et systèmes, basée à Tunis. Je crée des automatisations IA et l'infrastructure sécurisée qui les fait tourner.",
+      open: "Disponible pour des missions freelance, un stage de PFE ou une alternance.",
       cta1: "Me contacter sur Upwork",
       cta2: "Voir mes projets",
-      cta3: "Télécharger mon CV",
-      hint: "Touchez un nœud pour ouvrir un projet",
-      stats: [
-        ["", "projets et labs"],
-        ["6", "techniques MITRE ATT&CK détectées dans mon lab SOC"],
-        ["1000/1001", "flux d'attaque détectés par mon modèle ML"],
-      ],
     },
-    services: {
-      label: "Services",
-      title: "Ce que je peux construire pour vous.",
-      sub: "Missions freelance via Upwork, livrées avec documentation.",
+    rack: {
+      title: "Ce que je peux brancher pour vous",
+      sub: "Quatre domaines, une seule baie. Appuyez sur un port pour voir où je l'ai utilisé.",
+      usedIn: "Utilisé dans",
+      coursework: "Utilisé en cours et dans mes labs de pratique.",
       cta: "Démarrer un projet sur Upwork",
-      items: [
-        ["Automatisation IA", "Workflows n8n, bots propulsés par LLM, génération de leads et prospection personnalisée, intégrations CRM et Google Sheets, bots de support Telegram.", "ai"],
-        ["Déploiement auto-hébergé", "Votre stack d'automatisation sur AWS EC2 ou un VPS : Nginx, SSL, PM2 ou Docker, DNS et webhooks, sauvegardes et migration entre hébergeurs.", "cloud"],
-        ["Sécurité & supervision", "Durcissement de serveurs Linux, configuration SSH et pare-feu, Fail2Ban, et supervision avec Wazuh avec des alertes transformées en tickets.", "sec"],
+      units: [
+        ["ai", "Automatisation IA", "Workflows n8n, bots LLM, génération de leads et prospection, intégrations CRM et Google Sheets."],
+        ["cloud", "Déploiement auto-hébergé", "Votre stack sur AWS ou un VPS, avec SSL, domaines, sauvegardes et migration entre hébergeurs."],
+        ["sec", "Sécurité et supervision", "Durcissement Linux, pare-feu, et supervision Wazuh qui transforme les alertes en tickets."],
+        ["build", "Développement", "Les tableaux de bord, API et petites applications web autour de l'automatisation."],
       ],
     },
     about: {
       label: "À propos",
-      title: "L'automatisation d'abord, la sécurité toujours.",
+      title: "J'aime les systèmes discrets",
       p1: "Je suis Mentaha, étudiante en dernière année de licence en génie informatique, Réseaux et Systèmes, à l'ISI Tunis, Université de Tunis El Manar.",
-      p2: "J'ai commencé par les réseaux et Linux, puis j'ai ajouté l'automatisation IA et la supervision de la sécurité, parce que j'aime les systèmes qui tournent en silence et remarquent quand quelque chose ne va pas.",
+      p2: "J'ai commencé par les réseaux et Linux, puis j'ai ajouté l'automatisation IA et la supervision de la sécurité, parce que les meilleurs systèmes travaillent en silence et préviennent quand quelque chose ne va pas.",
       p3: "J'apprends en construisant des labs : un SOC Wazuh, un cloud OpenStack, un détecteur d'attaques par machine learning, et des automatisations n8n que j'héberge et maintiens moi-même.",
       glance: "En bref",
       rows: [
@@ -422,18 +425,19 @@ export const T = {
         ["Basée à", "Ariana, Tunis, Tunisie"],
       ],
     },
-    skills: { label: "Compétences", title: "Ma boîte à outils." },
     projects: {
-      label: "Projets",
-      title: "Ce que j'ai construit, déployé et cassé exprès.",
+      title: "Tout ce que j'ai construit, sur un seul réseau",
+      sub: "Choisissez un nœud sur la carte ou un projet dans la liste.",
       all: "Tous",
-      code: "Code",
-      demo: "Démo en ligne",
-      soon: "Travail privé",
+      code: "Voir le code",
+      demo: "Ouvrir la démo",
+      soon: "Travail client ou privé, sans code public.",
+      prev: "Projet précédent",
+      next: "Projet suivant",
     },
     journey: {
       label: "Parcours",
-      title: "Le chemin jusqu'ici.",
+      title: "Mon parcours",
       items: [
         ["04 – 06/2026", "Freelance, spécialiste automatisation IA", "Création d'un système de prospection B2B pour un client suisse avec n8n, Groq et Brevo, livré avec sa documentation. Les deux jalons ont été validés et payés. Ouverte à de nouvelles missions."],
         ["12/2026", "Hackathon MICMINDS 3.0, 1re place", "Hackathon de 24 h gagné en équipe de quatre, avec un défi d'investigation numérique de 11 h sur l'IoT, les données et la sécurité. J'ai pris le volet données et IoT et préparé une boîte à outils Python pour l'analyse de fichiers, de captures réseau et de firmware."],
@@ -453,7 +457,7 @@ export const T = {
     },
     contact: {
       label: "Contact",
-      title: "Travaillons ensemble.",
+      title: "Quelque chose à automatiser ou à sécuriser ?",
       sub: "Disponible pour des missions freelance, un stage de PFE ou une alternance. Contactez-moi sur Upwork ou écrivez-moi directement.",
       rows: [
         ["Upwork", "Me contacter sur Upwork", UPWORK],

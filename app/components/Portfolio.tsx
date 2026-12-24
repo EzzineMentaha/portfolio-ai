@@ -1,10 +1,12 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { CATS, PROJECTS, SKILLS, T, UPWORK, type Cat, type Lang } from "../data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CATS, PROJECTS, T, UPWORK, type Cat, type Lang } from "../data";
+import Hero from "./Hero";
+import Rack from "./Rack";
 import NetworkMap from "./NetworkMap";
 import Assistant from "./Assistant";
 
-const SECTIONS = ["services", "projects", "skills", "about", "journey", "contact"] as const;
+const SECTIONS = ["rack", "projects", "about", "contact"] as const;
 
 // client-facing work first, then the labs
 const ORDER = ["b2b", "telegram", "soc", "triage", "hubspot", "migration", "openstack", "personalizer", "assistant", "vuln", "linuxsec", "exam", "portfolio", "grades"];
@@ -13,343 +15,198 @@ const SORTED = [...PROJECTS].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(
 export default function Portfolio() {
   const [lang, setLang] = useState<Lang>("en");
   const [filter, setFilter] = useState<Cat | "all">("all");
-  const [flash, setFlash] = useState<string | null>(null);
-  const [cvOpen, setCvOpen] = useState(false);
+  const [sel, setSel] = useState(SORTED[0].id);
+  const [here, setHere] = useState("");
   const [menu, setMenu] = useState(false);
+  const cv = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const t = T[lang];
 
   useEffect(() => {
+    let next: Lang = "en";
     try {
       const saved = localStorage.getItem("lang");
-      if (saved === "fr" || saved === "en") setLang(saved);
-      else if (navigator.language?.toLowerCase().startsWith("fr")) setLang("fr");
+      if (saved === "fr" || saved === "en") next = saved;
+      else if (navigator.language?.toLowerCase().startsWith("fr")) next = "fr";
     } catch {}
-    document.documentElement.classList.add("js");
+    setLang(next);
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
+  }, [lang]);
+
+  const pickLang = (l: Lang) => {
+    setLang(l);
     try {
-      localStorage.setItem("lang", lang);
+      localStorage.setItem("lang", l);
     } catch {}
-  }, [lang]);
+  };
 
-  // scroll reveal
+  // highlight the section being read in the menu
   useEffect(() => {
-    const els = document.querySelectorAll(".reveal");
     const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("in");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.12 }
+      (es) => es.forEach((e) => e.isIntersecting && setHere(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
     );
-    els.forEach((el) => io.observe(el));
+    document.querySelectorAll("section").forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, [lang]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setCvOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const selectProject = useCallback((id: string) => {
-    setFilter("all");
-    setFlash(id);
-    requestAnimationFrame(() => {
-      document.getElementById(`p-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    window.setTimeout(() => setFlash(null), 2400);
   }, []);
 
   const go = (id: string) => {
     setMenu(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView();
   };
 
-  const chips: (Cat | "all")[] = ["all", "ai", "cloud", "sec", "build"];
-  const chipLabel = (c: Cat | "all") => (c === "all" ? t.projects.all : CATS[c][lang]);
+  const list = filter === "all" ? SORTED : SORTED.filter((p) => p.cat === filter);
+  const pickCat = (c: Cat | "all") => {
+    setFilter(c);
+    const first = c === "all" ? SORTED[0] : SORTED.find((p) => p.cat === c)!;
+    setSel(first.id);
+  };
+  const openProject = (id: string) => {
+    setFilter("all");
+    setSel(id);
+    go("projects");
+  };
+  const fromMap = useCallback((id: string) => {
+    setSel(id);
+    if (window.innerWidth < 960) panel.current?.scrollIntoView({ block: "nearest" });
+  }, []);
+
+  const p = PROJECTS.find((x) => x.id === sel)!;
+  const at = Math.max(0, list.findIndex((x) => x.id === sel));
+  const step = (n: number) => setSel(list[(at + n + list.length) % list.length].id);
 
   return (
     <>
       <header className="nav">
-        <button className="brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Mentaha Ezzine">
-          <span className="brand-mark">M</span>
-          <span className="brand-name">Mentaha Ezzine</span>
-        </button>
+        <button className="brand" onClick={() => window.scrollTo({ top: 0 })}>Mentaha Ezzine</button>
         <nav className={menu ? "open" : ""}>
           {SECTIONS.map((s) => (
-            <button key={s} onClick={() => go(s)}>
-              {t.nav[s]}
-            </button>
+            <button key={s} aria-current={here === s || undefined} onClick={() => go(s)}>{t.nav[s]}</button>
           ))}
         </nav>
-        <div className="nav-actions">
-          <div className="lang" role="group" aria-label="Language">
-            <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
-            <button className={lang === "fr" ? "on" : ""} onClick={() => setLang("fr")}>FR</button>
-          </div>
-          <button className="btn ghost small hide-sm" onClick={() => setCvOpen(true)}>
-            {t.nav.cv}
+        <div className="nav-side">
+          <button className="plain" onClick={() => pickLang(lang === "en" ? "fr" : "en")} lang={lang === "en" ? "fr" : "en"}>
+            {lang === "en" ? "Français" : "English"}
           </button>
-          <a className="btn small" href={UPWORK} target="_blank" rel="noopener noreferrer">
-            {t.nav.hire}
-          </a>
-          <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
-            <span /><span />
-          </button>
+          <button className="btn small" onClick={() => cv.current?.showModal()}>{t.nav.cv}</button>
+          <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}><span /><span /></button>
         </div>
       </header>
 
       <main>
-        <section className="hero">
-          <div className="hero-copy">
-            <p className="cmd">
-              <span>{t.hero.cmd}</span>
-              <i className="caret" />
-            </p>
-            <span className="pill">
-              <i /> {t.hero.pill}
-            </span>
-            <h1>
-              {t.hero.title1}
-              <br />
-              <em>{t.hero.title2}</em>
-              <br />
-              {t.hero.title3}
-            </h1>
-            <p className="lead">{t.hero.sub}</p>
-            <div className="cta">
-              <a className="btn" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.hero.cta1} ↗</a>
-              <button className="btn ghost" onClick={() => go("projects")}>{t.hero.cta2}</button>
-              <button className="btn link-btn" onClick={() => setCvOpen(true)}>{t.hero.cta3} ↓</button>
+        <Hero lang={lang} onPick={(c) => { pickCat(c); go("projects"); }} onProjects={() => { pickCat("all"); go("projects"); }} />
+        <Rack lang={lang} onOpen={openProject} />
+
+        <section id="projects" className="net">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t.projects.title}</h2>
+              <p>{t.projects.sub}</p>
             </div>
-            <dl className="stats">
-              {t.hero.stats.map(([n, l], i) => (
-                <div key={i}>
-                  <dt>{n || PROJECTS.length}</dt>
-                  <dd>{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="hero-map">
-            <NetworkMap lang={lang} active={filter} onSelect={selectProject} hint={t.hero.hint} />
-            <div className="legend">
-              {(Object.keys(CATS) as Cat[]).map((c) => (
-                <button
-                  key={c}
-                  className={filter === c ? "on" : ""}
-                  onClick={() => setFilter(filter === c ? "all" : c)}
-                  style={{ ["--c" as string]: CATS[c].color }}
-                >
-                  <i /> {CATS[c][lang]}
+            <div className="chips">
+              {(["all", "ai", "cloud", "sec", "build"] as const).map((c) => (
+                <button key={c} aria-pressed={filter === c} onClick={() => pickCat(c)} style={c === "all" ? undefined : { ["--c" as string]: CATS[c].color }}>
+                  {c === "all" ? t.projects.all : CATS[c][lang]}
                 </button>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section id="services" className="sec">
-          <div className="wrap">
-            <p className="eyebrow reveal">{t.services.label}</p>
-            <h2 className="reveal">{t.services.title}</h2>
-            <p className="reveal sub">{t.services.sub}</p>
-            <div className="services">
-              {t.services.items.map(([title, desc, cat]) => (
-                <div key={title} className="card service reveal" style={{ ["--c" as string]: CATS[cat as Cat].color }}>
-                  <span className="svc-icon" />
-                  <h3>{title}</h3>
-                  <p>{desc}</p>
+            <div className="net-grid">
+              <NetworkMap lang={lang} active={filter} selected={sel} onSelect={fromMap} />
+              <article className="panel" ref={panel} style={{ ["--c" as string]: CATS[p.cat].color }} aria-live="polite">
+                <p className="metric">{p[lang].metric}</p>
+                <h3>{p.title}</h3>
+                <p>{p[lang].desc}</p>
+                <p className="stack">{p.tags.join(", ")}</p>
+                <div className="acts">
+                  {p.demo && <a className="btn light" href={p.demo} target="_blank" rel="noopener noreferrer">{t.projects.demo}</a>}
+                  {p.link ? <a className="btn line" href={p.link} target="_blank" rel="noopener noreferrer">{t.projects.code}</a> : <span>{t.projects.soon}</span>}
                 </div>
-              ))}
-            </div>
-            <a className="btn reveal" href={UPWORK} target="_blank" rel="noopener noreferrer">
-              {t.services.cta} ↗
-            </a>
-          </div>
-        </section>
-
-        <section id="projects" className="sec alt">
-          <div className="wrap">
-            <p className="eyebrow reveal">{t.projects.label}</p>
-            <h2 className="reveal">{t.projects.title}</h2>
-            <div className="chips reveal">
-              {chips.map((c) => (
-                <button
-                  key={c}
-                  className={filter === c ? "on" : ""}
-                  onClick={() => setFilter(c)}
-                  style={c === "all" ? undefined : { ["--c" as string]: CATS[c].color }}
-                >
-                  {c !== "all" && <i />} {chipLabel(c)}
-                </button>
-              ))}
-            </div>
-            <div className="projects">
-              {SORTED.filter((p) => filter === "all" || p.cat === filter).map((p) => (
-                <article
-                  key={p.id}
-                  id={`p-${p.id}`}
-                  className={`card project ${flash === p.id ? "flash" : ""}`}
-                  style={{ ["--c" as string]: CATS[p.cat].color }}
-                >
-                  <div className="p-top">
-                    <span className="p-cat">
-                      <i /> {CATS[p.cat][lang]}
-                    </span>
-                    <span className="p-metric">{p[lang].metric}</span>
-                  </div>
-                  <h3>{p.title}</h3>
-                  <p>{p[lang].desc}</p>
-                  <ul className="tags">
-                    {p.tags.map((x) => (
-                      <li key={x}>{x}</li>
-                    ))}
-                  </ul>
-                  <div className="p-links">
-                    {p.link ? (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer">
-                        {t.projects.code} ↗
-                      </a>
-                    ) : (
-                      <span className="muted">{t.projects.soon}</span>
-                    )}
-                    {p.demo && (
-                      <a href={p.demo} target="_blank" rel="noopener noreferrer">
-                        {t.projects.demo} ↗
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="skills" className="sec">
-          <div className="wrap">
-            <p className="eyebrow reveal">{t.skills.label}</p>
-            <h2 className="reveal">{t.skills.title}</h2>
-            <div className="skills">
-              {SKILLS.map((g) => (
-                <div key={g.cat} className="card skill reveal" style={{ ["--c" as string]: CATS[g.cat].color }}>
-                  <h3>
-                    <i /> {g[lang]}
-                  </h3>
-                  <ul>
-                    {g.items.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
+                <div className="step">
+                  <button onClick={() => step(-1)} aria-label={t.projects.prev}>←</button>
+                  <span>{at + 1} / {list.length}</span>
+                  <button onClick={() => step(1)} aria-label={t.projects.next}>→</button>
                 </div>
-              ))}
+              </article>
             </div>
+            <ul className="index">
+              {list.map((x) => (
+                <li key={x.id}>
+                  <button aria-pressed={x.id === sel} onClick={() => { setSel(x.id); panel.current?.scrollIntoView({ block: "center" }); }} style={{ ["--c" as string]: CATS[x.cat].color }}>
+                    <b>{x.title}</b>
+                    <span>{x[lang].metric}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section id="about" className="sec alt">
-          <div className="wrap about">
-            <figure className="about-photo reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/about.jpg" alt="Mentaha Ezzine" loading="lazy" />
-            </figure>
+        <section id="about" className="about">
+          <div className="wrap about-grid">
             <div>
-            <div className="reveal">
-              <p className="eyebrow">{t.about.label}</p>
               <h2>{t.about.title}</h2>
               <p>{t.about.p1}</p>
               <p>{t.about.p2}</p>
               <p>{t.about.p3}</p>
-            </div>
-            <aside className="card glance reveal">
-              <h3>{t.about.glance}</h3>
-              <dl>
+              <dl className="facts">
                 {t.about.rows.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
                 ))}
               </dl>
-            </aside>
             </div>
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/me-half.webp" alt="Mentaha Ezzine" loading="lazy" />
+            </figure>
           </div>
-        </section>
-
-        <section id="journey" className="sec">
-          <div className="wrap narrow">
-            <p className="eyebrow reveal">{t.journey.label}</p>
-            <h2 className="reveal">{t.journey.title}</h2>
-            <ol className="timeline">
+          <div className="wrap path">
+            <h2>{t.journey.title}</h2>
+            <ol>
               {t.journey.items.map(([when, what, detail]) => (
-                <li key={when} className="reveal">
-                  <span className="when">{when}</span>
-                  <h3>{what}</h3>
-                  <p>{detail}</p>
+                <li key={when}>
+                  <time>{when}</time>
+                  <div><h3>{what}</h3><p>{detail}</p></div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="assistant" className="sec alt">
-          <div className="wrap two">
-            <div className="reveal">
-              <p className="eyebrow">{t.assistant.label}</p>
-              <h2>{t.assistant.title}</h2>
-              <p>{t.assistant.sub}</p>
+        <section id="contact" className="contact">
+          <div className="wrap contact-grid">
+            <div>
+              <h2>{t.contact.title}</h2>
+              <p>{t.contact.sub}</p>
+              <a className="btn light" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.hero.cta1}</a>
+              <dl>
+                {t.contact.rows.slice(1).map(([k, v, href]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd><a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{v}</a></dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="reveal">
+            <div>
+              <h3>{t.assistant.title}</h3>
               <Assistant lang={lang} />
             </div>
           </div>
-        </section>
-
-        <section id="contact" className="sec">
-          <div className="wrap center">
-            <p className="eyebrow reveal">{t.contact.label}</p>
-            <h2 className="reveal">{t.contact.title}</h2>
-            <p className="reveal">{t.contact.sub}</p>
-            <div className="contact reveal">
-              {t.contact.rows.map(([k, v, href]) => (
-                <a key={k} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="card">
-                  <span>{k}</span>
-                  <strong>{v}</strong>
-                </a>
-              ))}
-            </div>
-          </div>
+          <p className="foot wrap">© 2026 Mentaha Ezzine. {t.footer}.</p>
         </section>
       </main>
 
-      <footer className="foot">
-        <p>© 2026 Mentaha Ezzine · {t.footer}</p>
-      </footer>
-
-      {cvOpen && (
-        <div className="modal" role="dialog" aria-modal="true" aria-label={t.cvModal.title} onClick={() => setCvOpen(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3>{t.cvModal.title}</h3>
-            <p>{t.cvModal.sub}</p>
-            <a className="btn" href="/cv-en.pdf" download="Mentaha-Ezzine-CV-EN.pdf">
-              {t.cvModal.en}
-            </a>
-            <a className="btn ghost" href="/cv-fr.pdf" download="Mentaha-Ezzine-CV-FR.pdf">
-              {t.cvModal.fr}
-            </a>
-            <button className="link" onClick={() => setCvOpen(false)}>
-              {t.cvModal.close}
-            </button>
-          </div>
+      <dialog ref={cv} className="cv" onClick={(e) => e.target === e.currentTarget && cv.current?.close()}>
+        <div>
+          <h3>{t.cvModal.title}</h3>
+          <a className="btn" href="/cv-en.pdf" download="Mentaha-Ezzine-CV-EN.pdf">{t.cvModal.en}</a>
+          <a className="btn" href="/cv-fr.pdf" download="Mentaha-Ezzine-CV-FR.pdf">{t.cvModal.fr}</a>
+          <button className="plain" onClick={() => cv.current?.close()}>{t.cvModal.close}</button>
         </div>
-      )}
+      </dialog>
     </>
   );
 }
