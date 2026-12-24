@@ -199,7 +199,7 @@ export default function NetworkMap({
 
       // soft orbit rings
       ctx!.lineWidth = 1;
-      [0.13, 0.27, 0.42].forEach((rr, i) => {
+      [0.165, 0.29, 0.42].forEach((rr, i) => {
         ctx!.strokeStyle = `rgba(148,163,184,${0.14 - i * 0.03})`;
         ctx!.setLineDash(i === 1 ? [3, 7] : []);
         ctx!.beginPath();
@@ -404,7 +404,7 @@ export default function NetworkMap({
       ctx!.strokeStyle = `rgba(34,211,238,${0.6 * cp})`;
       ctx!.lineWidth = 1.5;
       ctx!.beginPath();
-      ctx!.arc(cx, cy, Math.max(54, S * 0.092) * cp, 0, Math.PI * 2);
+      ctx!.arc(cx, cy, Math.max(52, S * 0.128) * cp, 0, Math.PI * 2);
       ctx!.stroke();
     }
 

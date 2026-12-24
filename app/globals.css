@@ -313,7 +313,7 @@ p {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(84px, 17%, 132px);
+  width: clamp(88px, 23%, 160px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
