@@ -255,7 +255,12 @@ export default function Portfolio() {
         </section>
 
         <section id="about" className="sec alt">
-          <div className="wrap two">
+          <div className="wrap about">
+            <figure className="about-photo reveal">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/about.jpg" alt="Mentaha Ezzine" loading="lazy" />
+            </figure>
+            <div>
             <div className="reveal">
               <p className="eyebrow">{t.about.label}</p>
               <h2>{t.about.title}</h2>
@@ -264,8 +269,6 @@ export default function Portfolio() {
               <p>{t.about.p3}</p>
             </div>
             <aside className="card glance reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/me.jpg" alt="Mentaha Ezzine" className="about-photo" width={96} height={96} />
               <h3>{t.about.glance}</h3>
               <dl>
                 {t.about.rows.map(([k, v]) => (
@@ -276,6 +279,7 @@ export default function Portfolio() {
                 ))}
               </dl>
             </aside>
+            </div>
           </div>
         </section>
 
