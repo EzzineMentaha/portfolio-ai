@@ -161,7 +161,6 @@ export default function NetworkMap({
     let raf = 0;
     let visible = true;
     let start = performance.now();
-    const pulses: { x: number; y: number; t: number; color: string }[] = [];
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -213,19 +212,6 @@ export default function NetworkMap({
       });
       ctx!.setLineDash([]);
 
-      // radar sweep, a quiet nod to security monitoring
-      const conic = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
-      if (conic && !reduced) {
-        const g = conic.call(ctx, (t * 0.0004) % (Math.PI * 2), cx, cy);
-        g.addColorStop(0, "rgba(61,220,151,0.20)");
-        g.addColorStop(0.16, "rgba(61,220,151,0)");
-        g.addColorStop(1, "rgba(61,220,151,0)");
-        ctx!.fillStyle = g;
-        ctx!.beginPath();
-        ctx!.arc(cx, cy, 0.42 * S * ease(intro * 1.4), 0, Math.PI * 2);
-        ctx!.fill();
-      }
-
       const hov = hoverRef.current;
       const connected = new Set<number>();
       if (hov >= 0) {
@@ -266,12 +252,12 @@ export default function NetworkMap({
         ctx!.setLineDash([]);
 
         // data packets
-        if (!reduced && prog >= 1) {
-          const u = (((t * e.speed + e.offset) % 1) + 1) % 1;
+        if (!reduced && prog >= 1 && e.cat !== "none") {
+          const u = (((t * e.speed * 0.6 + e.offset) % 1) + 1) % 1;
           const k = e.a % 2 === 0 ? u : 1 - u;
           const bx = (1 - k) * (1 - k) * pa.x + 2 * (1 - k) * k * qx + k * k * pb.x;
           const by = (1 - k) * (1 - k) * pa.y + 2 * (1 - k) * k * qy + k * k * pb.y;
-          const rgb = e.cat === "none" ? "61,220,151" : color;
+          const rgb = color;
           const glow = ctx!.createRadialGradient(bx, by, 0, bx, by, 9);
           glow.addColorStop(0, `rgba(${rgb},${0.9 * dim})`);
           glow.addColorStop(1, `rgba(${rgb},0)`);
@@ -281,30 +267,6 @@ export default function NetworkMap({
           ctx!.fill();
         }
       });
-
-      // security pulses ("inspected")
-      if (!reduced) {
-        nodes.forEach((n) => {
-          if (n.cat === "sec" && n.kind === "project" && intro >= 1 && t > n.nextPulse) {
-            const p = pos(n, t);
-            pulses.push({ x: p.x, y: p.y, t, color: CATS.sec.color });
-            n.nextPulse = t + 3500 + Math.random() * 4000;
-          }
-        });
-      }
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const pu = pulses[i];
-        const age = (t - pu.t) / 1400;
-        if (age > 1) {
-          pulses.splice(i, 1);
-          continue;
-        }
-        ctx!.strokeStyle = `rgba(${hexToRgb(pu.color)},${0.5 * (1 - age)})`;
-        ctx!.lineWidth = 1.5;
-        ctx!.beginPath();
-        ctx!.arc(pu.x, pu.y, 8 + age * 26, 0, Math.PI * 2);
-        ctx!.stroke();
-      }
 
       // nodes
       const small = W < 520;
@@ -333,12 +295,12 @@ export default function NetworkMap({
             }
             ctx!.closePath();
           };
-          const g2 = ctx!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 3.4);
+          const g2 = ctx!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 2.6);
           g2.addColorStop(0, `rgba(${rgb},${0.35 * dim})`);
           g2.addColorStop(1, `rgba(${rgb},0)`);
           ctx!.fillStyle = g2;
           ctx!.beginPath();
-          ctx!.arc(p.x, p.y, rad * 3.4, 0, Math.PI * 2);
+          ctx!.arc(p.x, p.y, rad * 2.6, 0, Math.PI * 2);
           ctx!.fill();
           hexPath(rad * 1.5, Math.PI / 6);
           ctx!.fillStyle = `rgba(9,36,30,${dim})`;
@@ -368,12 +330,12 @@ export default function NetworkMap({
         }
 
         // project node: soft glow + ring + core
-        const glow = ctx!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 3.2);
+        const glow = ctx!.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 2.2);
         glow.addColorStop(0, `rgba(${rgb},${0.45 * dim})`);
         glow.addColorStop(1, `rgba(${rgb},0)`);
         ctx!.fillStyle = glow;
         ctx!.beginPath();
-        ctx!.arc(p.x, p.y, rad * 3.2, 0, Math.PI * 2);
+        ctx!.arc(p.x, p.y, rad * 2.2, 0, Math.PI * 2);
         ctx!.fill();
         ctx!.fillStyle = `rgba(9,36,30,${dim})`;
         ctx!.beginPath();

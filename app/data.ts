@@ -250,16 +250,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-// which projects use a given tool (fallback: exact tag match)
-const ALIAS: Record<string, string[]> = {
-  "Atomic Red Team": ["soc"], "Fail2Ban": ["linuxsec"], "SSH hardening": ["linuxsec"], "Nmap": ["vuln"], "Kali Linux": ["vuln", "triage"],
-  "Webhooks & REST APIs": ["hubspot", "telegram"], "Google Sheets API": ["b2b", "hubspot", "portfolio"], "Groq LLM API": ["telegram", "b2b", "triage", "personalizer", "assistant", "portfolio"],
-  "ReAct agents": ["telegram"], "Linux (Ubuntu)": ["linuxsec", "migration", "soc"], "AWS EC2": ["migration", "telegram"], "Azure": ["migration"], "Git": ["portfolio", "triage", "soc"],
-  "VirtualBox": ["openstack", "triage"], "Java / Spring Boot": ["grades"], "HTML / CSS": ["exam", "portfolio"], "pandas": ["triage"],
-};
-export const usedIn = (tool: string) =>
-  PROJECTS.filter((p) => (ALIAS[tool] ? ALIAS[tool].includes(p.id) : p.tags.includes(tool)));
-
 // extra links between projects, to make the map feel like a mesh
 export const CROSS_LINKS: [string, string][] = [
   ["soc", "triage"],
@@ -301,23 +291,16 @@ export const SKILLS: { cat: Cat; en: string; fr: string; items: string[] }[] = [
 
 export const T = {
   en: {
-    nav: { rack: "Services", projects: "Projects", about: "About", contact: "Contact", cv: "My CV" },
+    nav: { services: "Services", projects: "Projects", about: "About", contact: "Contact", cv: "My CV" },
     hero: {
-      words: [
-        ["AI automation", "ai"],
-        ["Networks", "cloud"],
-        ["Security", "sec"],
-      ],
-      intro: "I'm Mentaha Ezzine, a network and systems engineer in training, based in Tunis. I build AI automations and the secure infrastructure they run on.",
+      title: "I build AI automations, secure networks and cloud systems.",
+      intro: "I'm Mentaha Ezzine, a network and systems engineer in training, based in Tunis.",
       open: "Open to freelance projects, a PFE internship or an alternance.",
       cta1: "Hire me on Upwork",
       cta2: "See my projects",
     },
-    rack: {
-      title: "What I can plug in for you",
-      sub: "Four areas, one rack. Press any port to see where I've used it.",
-      usedIn: "Used in",
-      coursework: "Used in my coursework and practice labs.",
+    services: {
+      title: "What I can do for you",
       cta: "Start a project on Upwork",
       units: [
         ["ai", "AI automation", "n8n workflows, LLM bots, lead generation and outreach, CRM and Google Sheets integrations."],
@@ -386,23 +369,16 @@ export const T = {
     footer: "Built with Next.js and Groq",
   },
   fr: {
-    nav: { rack: "Services", projects: "Projets", about: "À propos", contact: "Contact", cv: "Mon CV" },
+    nav: { services: "Services", projects: "Projets", about: "À propos", contact: "Contact", cv: "Mon CV" },
     hero: {
-      words: [
-        ["Automatisation IA", "ai"],
-        ["Réseaux", "cloud"],
-        ["Sécurité", "sec"],
-      ],
-      intro: "Je suis Mentaha Ezzine, future ingénieure réseaux et systèmes, basée à Tunis. Je crée des automatisations IA et l'infrastructure sécurisée qui les fait tourner.",
+      title: "Je crée des automatisations IA, des réseaux sécurisés et des systèmes cloud.",
+      intro: "Je suis Mentaha Ezzine, future ingénieure réseaux et systèmes, basée à Tunis.",
       open: "Disponible pour des missions freelance, un stage de PFE ou une alternance.",
       cta1: "Me contacter sur Upwork",
       cta2: "Voir mes projets",
     },
-    rack: {
-      title: "Ce que je peux brancher pour vous",
-      sub: "Quatre domaines, une seule baie. Appuyez sur un port pour voir où je l'ai utilisé.",
-      usedIn: "Utilisé dans",
-      coursework: "Utilisé en cours et dans mes labs de pratique.",
+    services: {
+      title: "Ce que je peux faire pour vous",
       cta: "Démarrer un projet sur Upwork",
       units: [
         ["ai", "Automatisation IA", "Workflows n8n, bots LLM, génération de leads et prospection, intégrations CRM et Google Sheets."],

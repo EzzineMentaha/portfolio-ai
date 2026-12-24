@@ -1,12 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CATS, PROJECTS, T, UPWORK, type Cat, type Lang } from "../data";
+import { CATS, PROJECTS, SKILLS, T, UPWORK, type Cat, type Lang } from "../data";
 import Hero from "./Hero";
-import Rack from "./Rack";
 import NetworkMap from "./NetworkMap";
 import Assistant from "./Assistant";
 
-const SECTIONS = ["rack", "projects", "about", "contact"] as const;
+const SECTIONS = ["services", "projects", "about", "contact"] as const;
 
 // client-facing work first, then the labs
 const ORDER = ["b2b", "telegram", "soc", "triage", "hubspot", "migration", "openstack", "personalizer", "assistant", "vuln", "linuxsec", "exam", "portfolio", "grades"];
@@ -64,11 +63,6 @@ export default function Portfolio() {
     const first = c === "all" ? SORTED[0] : SORTED.find((p) => p.cat === c)!;
     setSel(first.id);
   };
-  const openProject = (id: string) => {
-    setFilter("all");
-    setSel(id);
-    go("projects");
-  };
   const fromMap = useCallback((id: string) => {
     setSel(id);
     if (window.innerWidth < 960) panel.current?.scrollIntoView({ block: "nearest" });
@@ -97,8 +91,23 @@ export default function Portfolio() {
       </header>
 
       <main>
-        <Hero lang={lang} onPick={(c) => { pickCat(c); go("projects"); }} onProjects={() => { pickCat("all"); go("projects"); }} />
-        <Rack lang={lang} onOpen={openProject} />
+        <Hero lang={lang} onProjects={() => go("projects")} />
+
+        <section id="services" className="services">
+          <div className="wrap">
+            <h2>{t.services.title}</h2>
+            <ul>
+              {t.services.units.map(([cat, name, desc]) => (
+                <li key={cat} style={{ ["--c" as string]: CATS[cat].ink }}>
+                  <h3>{name}</h3>
+                  <p>{desc}</p>
+                  <p className="tools">{SKILLS.find((s) => s.cat === cat)!.items.join(", ")}</p>
+                </li>
+              ))}
+            </ul>
+            <a className="btn" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.services.cta}</a>
+          </div>
+        </section>
 
         <section id="projects" className="net">
           <div className="wrap">
