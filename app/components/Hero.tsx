@@ -7,7 +7,7 @@ const DOTS: [number, number, string][] = [
 ];
 const LINES: [number, number][] = [[0, 1], [0, 3], [1, 2], [1, 9], [2, 9], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [6, 8], [1, 6], [4, 6]];
 
-export default function Hero({ lang, onProjects }: { lang: Lang; onProjects: () => void }) {
+export default function Hero({ lang }: { lang: Lang }) {
   const t = T[lang].hero;
   return (
     <section className="hero">
@@ -18,7 +18,8 @@ export default function Hero({ lang, onProjects }: { lang: Lang; onProjects: () 
           <p className="open">{t.open}</p>
           <div className="cta">
             <a className="btn" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.cta1}</a>
-            <button className="btn line" onClick={onProjects}>{t.cta2}</button>
+            <a className="btn line" href="mailto:ezzinemontahe@gmail.com">{t.mail}</a>
+            <a className="more" href="#projects">{t.cta2}</a>
           </div>
         </div>
         <div className="hero-pic">

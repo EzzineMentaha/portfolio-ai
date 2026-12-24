@@ -2,6 +2,23 @@
 import { useEffect, useRef, useState } from "react";
 import { T, type Lang } from "../data";
 
+// the assistant is asked for plain text; this cleans up any markup that slips through and makes links clickable
+function Text({ children }: { children: string }) {
+  const clean = children
+    .replace(/\[([^\]]+)\]\((?:mailto:)?([^)\s]+)\)/g, "$1: $2")
+    .replace(/<(https?:[^>\s]+|[^>\s]+@[^>\s]+)>/g, "$1")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[*•]\s+/gm, "- ");
+  return clean.split(/(https?:\/\/[^\s)]*[^\s).,;:!?]|[\w.+-]+@[\w-]+\.[\w.-]*\w)/g).map((part, i) =>
+    i % 2 ? (
+      <a key={i} href={part.startsWith("http") ? part : `mailto:${part}`} target={part.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{part}</a>
+    ) : (
+      part
+    )
+  );
+}
+
 type Msg = { role: "user" | "assistant"; content: string };
 
 export default function Assistant({ lang }: { lang: Lang }) {
@@ -53,7 +70,7 @@ export default function Assistant({ lang }: { lang: Lang }) {
       <div className="chat-body" ref={box}>
         {messages.map((m, i) => (
           <div key={i} className={`bubble-row ${m.role}`}>
-            <div className={`bubble ${m.role}`}>{m.content}</div>
+            <div className={`bubble ${m.role}`}><Text>{m.content}</Text></div>
           </div>
         ))}
         {loading && (
@@ -85,6 +102,7 @@ export default function Assistant({ lang }: { lang: Lang }) {
           {t.send}
         </button>
       </form>
+      <p className="privacy">{t.privacy}</p>
     </div>
   );
 }

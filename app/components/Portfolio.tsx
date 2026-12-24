@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CATS, PROJECTS, SKILLS, T, UPWORK, type Cat, type Lang } from "../data";
 import Hero from "./Hero";
@@ -11,8 +13,8 @@ const SECTIONS = ["services", "projects", "about", "contact"] as const;
 const ORDER = ["b2b", "telegram", "soc", "triage", "hubspot", "migration", "openstack", "personalizer", "assistant", "vuln", "linuxsec", "exam", "portfolio", "grades"];
 const SORTED = [...PROJECTS].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-export default function Portfolio() {
-  const [lang, setLang] = useState<Lang>("en");
+export default function Portfolio({ lang }: { lang: Lang }) {
+  const router = useRouter();
   const [filter, setFilter] = useState<Cat | "all">("all");
   const [sel, setSel] = useState(SORTED[0].id);
   const [here, setHere] = useState("");
@@ -22,23 +24,19 @@ export default function Portfolio() {
   const t = T[lang];
 
   useEffect(() => {
-    let next: Lang = "en";
+    document.documentElement.lang = lang;
+    if (lang !== "en") return;
+    // first visit with a French browser, or French chosen earlier
     try {
       const saved = localStorage.getItem("lang");
-      if (saved === "fr" || saved === "en") next = saved;
-      else if (navigator.language?.toLowerCase().startsWith("fr")) next = "fr";
+      if (saved === "fr" || (!saved && navigator.language?.toLowerCase().startsWith("fr"))) router.replace("/fr" + location.hash);
     } catch {}
-    setLang(next);
-  }, []);
+  }, [lang, router]);
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
-  const pickLang = (l: Lang) => {
-    setLang(l);
+  const other: Lang = lang === "en" ? "fr" : "en";
+  const saveLang = () => {
     try {
-      localStorage.setItem("lang", l);
+      localStorage.setItem("lang", other);
     } catch {}
   };
 
@@ -51,11 +49,6 @@ export default function Portfolio() {
     document.querySelectorAll("section").forEach((s) => io.observe(s));
     return () => io.disconnect();
   }, []);
-
-  const go = (id: string) => {
-    setMenu(false);
-    document.getElementById(id)?.scrollIntoView();
-  };
 
   const list = filter === "all" ? SORTED : SORTED.filter((p) => p.cat === filter);
   const pickCat = (c: Cat | "all") => {
@@ -73,25 +66,25 @@ export default function Portfolio() {
   const step = (n: number) => setSel(list[(at + n + list.length) % list.length].id);
 
   return (
-    <>
+    <div id="top" lang={lang}>
       <header className="nav">
-        <button className="brand" onClick={() => window.scrollTo({ top: 0 })}>Mentaha Ezzine</button>
+        <a className="brand" href="#top">Mentaha Ezzine</a>
         <nav className={menu ? "open" : ""}>
           {SECTIONS.map((s) => (
-            <button key={s} aria-current={here === s || undefined} onClick={() => go(s)}>{t.nav[s]}</button>
+            <a key={s} href={`#${s}`} aria-current={here === s ? "location" : undefined} onClick={() => setMenu(false)}>{t.nav[s]}</a>
           ))}
         </nav>
         <div className="nav-side">
-          <button className="plain" onClick={() => pickLang(lang === "en" ? "fr" : "en")} lang={lang === "en" ? "fr" : "en"}>
+          <Link className="plain" href={other === "fr" ? "/fr" : "/"} hrefLang={other} lang={other} onClick={saveLang}>
             {lang === "en" ? "Français" : "English"}
-          </button>
+          </Link>
           <button className="btn small" onClick={() => cv.current?.showModal()}>{t.nav.cv}</button>
           <button className="burger" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}><span /><span /></button>
         </div>
       </header>
 
       <main>
-        <Hero lang={lang} onProjects={() => go("projects")} />
+        <Hero lang={lang} />
 
         <section id="services" className="services">
           <div className="wrap">
@@ -106,6 +99,24 @@ export default function Portfolio() {
               ))}
             </ul>
             <a className="btn" href={UPWORK} target="_blank" rel="noopener noreferrer">{t.services.cta}</a>
+          </div>
+        </section>
+
+        <section id="demos" className="demos">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t.demos.title}</h2>
+              <p>{t.demos.sub}</p>
+            </div>
+            <ul>
+              {t.demos.items.map(([name, desc, cta, href]) => (
+                <li key={href}>
+                  <h3>{name}</h3>
+                  <p>{desc}</p>
+                  <a className="btn" href={href} target="_blank" rel="noopener noreferrer">{cta}</a>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -130,7 +141,6 @@ export default function Portfolio() {
                 <p>{p[lang].desc}</p>
                 <p className="stack">{p.tags.join(", ")}</p>
                 <div className="acts">
-                  {p.demo && <a className="btn light" href={p.demo} target="_blank" rel="noopener noreferrer">{t.projects.demo}</a>}
                   {p.link ? <a className="btn line" href={p.link} target="_blank" rel="noopener noreferrer">{t.projects.code}</a> : <span>{t.projects.soon}</span>}
                 </div>
                 <div className="step">
@@ -216,6 +226,6 @@ export default function Portfolio() {
           <button className="plain" onClick={() => cv.current?.close()}>{t.cvModal.close}</button>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }
