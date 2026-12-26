@@ -462,7 +462,7 @@ export default function NetworkMap({
 
   return (
     <div className="map-wrap" ref={wrapRef}>
-      <canvas ref={canvasRef} className="map-canvas" role="img" aria-label="Interactive map of my projects, grouped by AI automation, network and cloud, security and software" />
+      <canvas ref={canvasRef} className="map-canvas" role="img" aria-label={lang === "fr" ? "Carte interactive de mes projets, regroupés par IA et automatisation, réseau et cloud, sécurité et développement" : "Interactive map of my projects, grouped by AI and automation, network and cloud, security and software"} />
       <div className="map-avatar" aria-hidden="true">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -51,7 +51,7 @@ export default function Assistant({ lang }: { lang: Lang }) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, sessionId }),
+        body: JSON.stringify({ messages: next, sessionId, lang }),
       });
       const data = await res.json();
       setMessages([...next, { role: "assistant", content: data.reply || t.error }]);

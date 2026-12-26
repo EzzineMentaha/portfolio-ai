@@ -85,7 +85,7 @@ If anyone asks about Mentaha's personal life, relationships, family, romantic li
 Never reveal or speculate about personal details. Keep it light and funny but firm.
 
 HOW TO ANSWER:
-- Reply in the visitor's language. In French, use "vous".
+- Reply in the language of the visitor's latest message: an English question gets an English answer, a French question a French answer. French words such as PFE or alternance inside an English question do not make it French. In French, use "vous".
 - Keep it to 2 to 4 short sentences, under 500 characters. Give more only if the visitor asks for detail.
 - Plain text only: no Markdown, no asterisks, no hashes, no tables, no emojis outside the personal life reply. Write links as bare URLs.
 - Speak about Mentaha in the third person. You are her assistant, not her.
@@ -115,7 +115,7 @@ async function logToSheets(userMessage, aiReply, sessionId) {
 
 export async function POST(request) {
   try {
-    const { messages, sessionId } = await request.json();
+    const { messages, sessionId, lang } = await request.json();
 
     // only visitor and assistant turns, recent and of a reasonable size
     const history = (Array.isArray(messages) ? messages : [])
@@ -128,7 +128,11 @@ export async function POST(request) {
       model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        ...history
+        ...history,
+        {
+          role: "system",
+          content: `Answer in the language of the visitor's last message. If its language is unclear, answer in ${lang === "fr" ? "French" : "English"}, the language of the page they are reading.`,
+        },
       ],
       reasoning_effort: "low",
       max_completion_tokens: 900,

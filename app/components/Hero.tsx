@@ -28,7 +28,7 @@ export default function Hero({ lang }: { lang: Lang }) {
             {DOTS.map(([x, y, c]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill={c} />)}
           </svg>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/me-full.webp" alt="Mentaha Ezzine, standing" />
+          <img src="/me-full.webp" alt={lang === "fr" ? "Mentaha Ezzine, debout, un câble réseau à la main" : "Mentaha Ezzine, standing, holding a network cable"} />
         </div>
       </div>
     </section>
